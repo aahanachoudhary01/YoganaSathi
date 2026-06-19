@@ -1,0 +1,47 @@
+<%- include('layouts/header') %>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="auth-card">
+                    <!-- Header -->
+                    <div class="auth-card-header text-center">
+                        <h4>🏛️ YojanaSaathi</h4>
+                        <p>Apna phone number dalo — OTP aayega</p>
+                    </div>
+
+                    <% if(typeof error !=='undefined' ) { %>
+                        <div class="alert alert-danger">
+                            ⚠️ <%= error %>
+                        </div>
+                        <% } %>
+
+                            <!-- Form -->
+                            <div class="auth-card-body">
+                                <form action="/send-otp" method="POST">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-600">Phone Number</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">+91</span>
+                                            <input type="tel" name="phone" class="form-control form-control-lg"
+                                                placeholder="9999999999" maxlength="10" minlength="10"
+                                                pattern="[0-9]{10}" required>
+                                        </div>
+                                        <small class="text-muted">10 digit mobile number dalein</small>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary-custom w-100 btn-lg mt-2">
+                                        OTP Bhejo 📱
+                                    </button>
+                                </form>
+
+                                <p class="text-center mt-3 text-muted">
+                                    <small>OTP aapke phone pe aayega — free service</small>
+                                </p>
+                            </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('layouts/footer') %>

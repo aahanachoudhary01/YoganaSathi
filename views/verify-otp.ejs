@@ -1,0 +1,61 @@
+<%- include('layouts/header') %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="auth-card">
+                <!-- Header -->
+                <div class="auth-card-header text-center">
+                    <h4>📱 OTP Verify Karo</h4>
+                    <p>+91 <%= phone %> pe OTP bheja gaya hai</p>
+                </div>
+
+                <!-- Form -->
+                <div class="auth-card-body">
+                    
+                    <% if(typeof error !== 'undefined') { %>
+                        <div class="alert alert-danger">
+                            ⚠️ <%= error %>
+                        </div>
+                    <% } %>
+
+                    <form action="/verify-otp" method="POST">
+                        <!-- Hidden phone field -->
+                        <input type="hidden" name="phone" value="<%= phone %>">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-600">4-Digit OTP</label>
+                            <input 
+                                type="text" 
+                                name="otp" 
+                                class="form-control form-control-lg text-center otp-input"
+                                placeholder="- - - -"
+                                maxlength="4"
+                                minlength="4"
+                                pattern="[0-9]{4}"
+                                required
+                                autofocus
+                            >
+                            <small class="text-muted">
+                                OTP abhi terminal/console mein dekho (development mode)
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom w-100 btn-lg mt-2">
+                            Verify Karo ✅
+                        </button>
+                    </form>
+
+                    <!-- Resend OTP -->
+                    <p class="text-center mt-3">
+                        <small>OTP nahi aaya? 
+                            <a href="/signup" class="text-primary">Dobara bhejo</a>
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>

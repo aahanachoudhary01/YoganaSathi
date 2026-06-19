@@ -1,0 +1,149 @@
+<%- include('layouts/header') %>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-6">
+                <div class="hero-badge mb-3">
+                    🇮🇳 भारत सरकार की योजनाएं — आपकी भाषा में
+                </div>
+                <h1 class="hero-title">
+                    अपनी <span class="highlight">योजना</span> खोजें
+                    <br>अपनी भाषा में
+                </h1>
+                <p class="hero-subtitle">
+                    Sarkar ki schemes aapke liye hain — par kaunsi? 
+                    Bas apni details batao, hum batayenge exactly 
+                    <strong>aapko kya milega</strong> aur kaise milega.
+                </p>
+
+                <!-- CTA Buttons -->
+                <div class="hero-buttons mt-4">
+                    <a href="/eligibility" class="btn btn-primary-custom btn-lg me-3">
+                        ✅ Check Eligibility
+                    </a>
+                    <a href="/schemes" class="btn btn-outline-custom btn-lg">
+                        📋 All Schemes
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="hero-stats mt-5">
+                    <div class="stat-item">
+                        <span class="stat-number">8+</span>
+                        <span class="stat-label">Schemes</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">90Cr+</span>
+                        <span class="stat-label">Beneficiaries</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">3 min</span>
+                        <span class="stat-label">Mein Pata Chale</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+                <div class="hero-card">
+                    <div class="hero-card-header">
+                        🎯 Aapko ye schemes mil sakti hain
+                    </div>
+                    <div class="hero-card-body">
+                        <div class="scheme-preview-item">
+                            <span class="scheme-icon">🌾</span>
+                            <div>
+                                <strong>PM Kisan Samman Nidhi</strong>
+                                <small>₹6,000/saal seedha bank mein</small>
+                            </div>
+                            <span class="badge-eligible">Eligible</span>
+                        </div>
+                        <div class="scheme-preview-item">
+                            <span class="scheme-icon">🏥</span>
+                            <div>
+                                <strong>Ayushman Bharat</strong>
+                                <small>₹5 lakh free ilaj</small>
+                            </div>
+                            <span class="badge-eligible">Eligible</span>
+                        </div>
+                        <div class="scheme-preview-item">
+                            <span class="scheme-icon">🏠</span>
+                            <div>
+                                <strong>PM Awas Yojana</strong>
+                                <small>Pucca ghar ke liye paisa</small>
+                            </div>
+                            <span class="badge-eligible">Eligible</span>
+                        </div>
+                        <div class="hero-card-footer">
+                            <a href="/eligibility" class="btn btn-check-now">
+                                Apni Schemes Check Karo →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it Works -->
+<section class="how-it-works py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">
+            Kaise Kaam Karta Hai? 
+            <span class="title-underline">3 Simple Steps</span>
+        </h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">📝</div>
+                    <h5>Apni Details Batao</h5>
+                    <p>Age, occupation, category — bas simple form bharo ya voice mein bolo</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">🎯</div>
+                    <h5>AI Match Karega</h5>
+                    <p>Humara system turant batayega — exactly kaunsi schemes aapko milti hain</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">✅</div>
+                    <h5>Apply Karo</h5>
+                    <p>Documents ki list aur nearest CSC center — sab ek jagah</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Schemes Preview -->
+<section class="schemes-preview py-5 bg-light-green">
+    <div class="container">
+        <h2 class="section-title text-center mb-5">
+            Popular <span class="title-underline">Schemes</span>
+        </h2>
+        <div class="row g-4">
+            <% schemes.forEach(scheme => { %>
+            <div class="col-md-4">
+                <div class="scheme-card">
+                    <div class="scheme-card-category"><%= scheme.category %></div>
+                    <h5 class="scheme-card-title"><%= scheme.name_hindi %></h5>
+                    <p class="scheme-card-desc"><%= scheme.description_hindi %></p>
+                    <a href="/schemes/<%= scheme.id %>" class="btn btn-scheme-detail">
+                        Details Dekho →
+                    </a>
+                </div>
+            </div>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<%- include('layouts/footer') %>

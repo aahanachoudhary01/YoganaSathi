@@ -1,0 +1,148 @@
+<%- include('layouts/header') %>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+
+                <!-- Page Header -->
+                <div class="text-center mb-4">
+                    <h2 class="fw-800">🎯 Apni Eligibility Check Karo</h2>
+                    <p class="text-muted">Apni details bharо — hum batayenge kaunsi schemes aapko milti hain</p>
+                </div>
+
+                <!-- Form Card -->
+                <div class="eligibility-card">
+
+                    <% if(typeof error !=='undefined' ) { %>
+                        <div class="alert alert-danger">⚠️ <%= error %>
+                        </div>
+                        <% } %>
+
+                            <form action="/eligibility" method="POST">
+
+                                <!-- Row 1: Age + Gender -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-600">Umar (Age) *</label>
+                                        <input type="number" name="age" class="form-control form-control-lg"
+                                            placeholder="Jaise: 45" min="18" max="100" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-600">Ling (Gender) *</label>
+                                        <select name="gender" class="form-select form-select-lg" required>
+                                            <option value="">-- Chunein --</option>
+                                            <option value="male">Purush (Male)</option>
+                                            <option value="female">Mahila (Female)</option>
+                                            <option value="other">Anya (Other)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: State + Category -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-600">Rajya (State) *</label>
+                                        <select name="state" class="form-select form-select-lg" required>
+                                            <option value="">-- Chunein --</option>
+                                            <option value="UP">Uttar Pradesh</option>
+                                            <option value="MP">Madhya Pradesh</option>
+                                            <option value="RJ">Rajasthan</option>
+                                            <option value="BR">Bihar</option>
+                                            <option value="HR">Haryana</option>
+                                            <option value="PB">Punjab</option>
+                                            <option value="GJ">Gujarat</option>
+                                            <option value="MH">Maharashtra</option>
+                                            <option value="WB">West Bengal</option>
+                                            <option value="OR">Odisha</option>
+                                            <option value="TN">Tamil Nadu</option>
+                                            <option value="KA">Karnataka</option>
+                                            <option value="AP">Andhra Pradesh</option>
+                                            <option value="TG">Telangana</option>
+                                            <option value="KL">Kerala</option>
+                                            <option value="JH">Jharkhand</option>
+                                            <option value="CG">Chhattisgarh</option>
+                                            <option value="UK">Uttarakhand</option>
+                                            <option value="HP">Himachal Pradesh</option>
+                                            <option value="AS">Assam</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-600">Varg (Category) *</label>
+                                        <select name="category" class="form-select form-select-lg" required>
+                                            <option value="">-- Chunein --</option>
+                                            <option value="SC">SC (Anusuchit Jati)</option>
+                                            <option value="ST">ST (Anusuchit Janjati)</option>
+                                            <option value="OBC">OBC (Pichda Varg)</option>
+                                            <option value="General">General (Samanya)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Occupation -->
+                                <div class="mb-3">
+                                    <label class="form-label fw-600">Peshaa (Occupation) *</label>
+                                    <select name="occupation" class="form-select form-select-lg" required>
+                                        <option value="">-- Chunein --</option>
+                                        <option value="farmer">Kisan (Farmer)</option>
+                                        <option value="laborer">Majdoor (Laborer)</option>
+                                        <option value="self-employed">Khud ka kaam (Self Employed)</option>
+                                        <option value="unemployed">Berozgar (Unemployed)</option>
+                                        <option value="student">Vidyarthi (Student)</option>
+                                        <option value="other">Anya (Other)</option>
+                                    </select>
+                                </div>
+
+                                <!-- Zameen -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-600">Zameen hai? (Land Ownership)</label>
+                                    <div class="d-flex gap-3 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="landOwnership"
+                                                value="true" id="landYes">
+                                            <label class="form-check-label" for="landYes">
+                                                Haan ✅
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="landOwnership"
+                                                value="false" id="landNo">
+                                            <label class="form-check-label" for="landNo">
+                                                Nahi ❌
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- BPL -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-600">BPL Card hai? (Below Poverty Line)</label>
+                                    <div class="d-flex gap-3 mt-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="bplStatus" value="true"
+                                                id="bplYes">
+                                            <label class="form-check-label" for="bplYes">
+                                                Haan ✅
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="bplStatus" value="false"
+                                                id="bplNo">
+                                            <label class="form-check-label" for="bplNo">
+                                                Nahi ❌
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Submit -->
+                                <button type="submit" class="btn btn-primary-custom w-100 btn-lg">
+                                    🔍 Meri Schemes Dhundo
+                                </button>
+
+                            </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('layouts/footer') %>
