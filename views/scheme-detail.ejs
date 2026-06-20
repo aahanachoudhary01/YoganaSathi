@@ -1,0 +1,72 @@
+<%- include('layouts/header') %>
+
+<div class="container py-5">
+    <a href="javascript:history.back()" class="btn btn-outline-secondary mb-4">
+        ← Wapas Jao
+    </a>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Main Detail Card -->
+            <div class="detail-card mb-4">
+                <span class="result-category"><%= scheme.category %></span>
+                <h2 class="mt-3 fw-800"><%= scheme.name_hindi %></h2>
+                <p class="text-muted"><%= scheme.name %></p>
+                <hr>
+                <h5>💰 Faayda (Benefit)</h5>
+                <p class="benefit-text"><%= scheme.benefit %></p>
+            </div>
+
+            <!-- Documents Card -->
+            <div class="detail-card mb-4">
+                <h5>📄 Documents Chahiye</h5>
+                <ul class="docs-full-list mt-3">
+                    <% scheme.documents_required.forEach(doc => { %>
+                        <li><%= doc %></li>
+                    <% }) %>
+                </ul>
+            </div>
+
+            <!-- How to Apply -->
+            <div class="detail-card mb-4">
+                <h5>📝 Apply Kaise Karein</h5>
+                <p class="mt-3"><%= scheme.how_to_apply %></p>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Quick Info -->
+            <div class="detail-card mb-4">
+                <h6 class="text-muted mb-3">Quick Info</h6>
+                <div class="quick-info-item">
+                    <span>🏛️ Ministry</span>
+                    <small><%= scheme.ministry %></small>
+                </div>
+                <div class="quick-info-item">
+                    <span>📊 Level</span>
+                    <small><%= scheme.level %></small>
+                </div>
+                <div class="quick-info-item">
+                    <span>✅ Verified</span>
+                    <small><%= scheme.verified_date %></small>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="detail-card text-center">
+                <h6>Apply Karne Ke Liye</h6>
+                <a href="<%= scheme.official_link %>" 
+                   target="_blank"
+                   class="btn btn-primary-custom w-100 mb-3">
+                    Official Site Pe Jao 🔗
+                </a>
+                <a href="/eligibility" 
+                   class="btn btn-outline-custom w-100">
+                    🔄 Dobara Check Karo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>

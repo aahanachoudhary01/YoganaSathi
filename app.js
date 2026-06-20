@@ -1,5 +1,6 @@
 require("dotenv").config();
 
+const model = require("./utils/geminiClient");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
 const {generateOTP , saveOTP , verifyOTP} = require("./utils/otpStore");
@@ -322,6 +323,131 @@ app.post("/eligibility", async (req, res) => {
 app.get("/my-schemes", authMiddleware, (req, res) => {
     res.send(`Welcome ${req.user.phone} - Tumhari schemes yahan dikhegi!`);
 });
+
+app.get("/schemes/:id", async (req, res) => {
+    try {
+        const scheme = await Scheme.findOne({ id: req.params.id });
+        if (!scheme) {
+            return res.status(404).send("Scheme not found");
+        }
+        res.render("scheme-detail", { scheme });
+    } catch (err) {
+        res.status(500).send("Server error");
+    }
+});
+
+app.get("/schemes", async (req, res) => {
+    try {
+        const schemes = await Scheme.find({});
+        res.render("schemes", { schemes });
+    } catch (err) {
+        res.status(500).send("Server error");
+    }
+});
+
+
+// POST /api/ai-match - natural language se eligibility check + matching
+app.post("/api/ai-match", async (req, res) => {
+    try {
+        const { userText } = req.body;
+
+        if (!userText || userText.trim().length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Kuch likhein ya boliye apni jaankari"
+            });
+        }
+
+        if (userText.length > 500) {
+            return res.status(400).json({
+                success: false,
+                message: "Text bahut lamba hai, chota likhein"
+            });
+        }
+
+        const prompt = `Tum ek data extraction assistant ho. Neeche diye gaye Hindi/Hinglish text se user ki details nikalo aur SIRF JSON format mein jawab do, koi aur text mat likho.
+
+Text: "${userText}"
+
+JSON format ye hona chahiye:
+{
+  "age": number ya null,
+  "gender": "male" ya "female" ya "other" ya null,
+  "state": string ya null,
+  "category": "SC" ya "ST" ya "OBC" ya "General" ya null,
+  "occupation": "farmer" ya "laborer" ya "self-employed" ya "unemployed" ya "student" ya "other" ya null,
+  "landOwnership": true ya false ya null,
+  "bplStatus": true ya false ya null
+}
+
+Agar koi field text mein nahi mili, to use null rakho - khud se assume mat karo.
+Sirf JSON return karo, koi explanation nahi.`;
+
+        const result = await model.generateContent(prompt);
+        const responseText = result.response.text();
+        const cleanJson = responseText.replace(/```json|```/g, "").trim();
+        const extractedData = JSON.parse(cleanJson);
+
+        // Server side validation - agar zaroori fields missing hain
+        const { age, gender, occupation, category, landOwnership, bplStatus } = extractedData;
+
+        if (!age || !occupation) {
+            return res.json({
+                success: true,
+                needsMoreInfo: true,
+                extractedProfile: extractedData,
+                message: "Kuch jaankari aur chahiye - jaise age aur occupation"
+            });
+        }
+
+        // Matching engine (same logic jo /eligibility route mein hai)
+        const allSchemes = await Scheme.find({});
+
+        const matchedSchemes = allSchemes.filter(scheme => {
+            if (scheme.id === "pm-kisan") {
+                return occupation === "farmer" && landOwnership === true;
+            }
+            if (scheme.id === "ayushman-bharat-pmjay") {
+                return bplStatus === true;
+            }
+            if (scheme.id === "pm-awas-yojana-gramin") {
+                return bplStatus === true;
+            }
+            if (scheme.id === "pm-ujjwala-yojana") {
+                return gender === "female" && bplStatus === true;
+            }
+            if (scheme.id === "pm-fasal-bima-yojana") {
+                return occupation === "farmer" && age >= 18 && age <= 70;
+            }
+            if (scheme.id === "kisan-credit-card") {
+                return occupation === "farmer";
+            }
+            if (scheme.id === "ignoaps-old-age-pension") {
+                return age >= 60 && bplStatus === true;
+            }
+            if (scheme.id === "ignwps-widow-pension") {
+                return gender === "female" && age >= 40 && age <= 79 && bplStatus === true;
+            }
+            return false;
+        });
+
+        res.json({
+            success: true,
+            extractedProfile: extractedData,
+            matchedSchemes: matchedSchemes,
+            count: matchedSchemes.length
+        });
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            success: false,
+            message: "AI processing mein error aaya"
+        });
+    }
+});
+
+
 
 app.get("/logout" , (req , res)=> {
     res.clearCookie("token");

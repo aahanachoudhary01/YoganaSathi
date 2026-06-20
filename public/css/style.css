@@ -532,3 +532,30 @@
 body {
     overflow-x: hidden;
 }
+
+
+.detail-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.docs-full-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    color: #444;
+    font-size: 0.95rem;
+}
+
+.quick-info-item {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.quick-info-item small {
+    color: #666;
+    margin-top: 4px;
+}
