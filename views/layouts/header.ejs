@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="hi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>YojanaSaathi - अपनी योजना खोजें</title>
-    
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
@@ -12,39 +13,46 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg" id="mainNavbar">
-    <div class="container">
-        <!-- Logo -->
-        <a class="navbar-brand" href="/">
-            <span class="logo-icon">🏛️</span>
-            <span class="logo-text">YojanaSaathi</span>
-            <small class="logo-tagline">योजना साथी</small>
-        </a>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg" id="mainNavbar">
+        <div class="container">
+            <!-- Logo -->
+            <a class="navbar-brand" href="/">
+                <span class="logo-icon">🏛️</span>
+                <span class="logo-text">YojanaSaathi</span>
+                <small class="logo-tagline">योजना साथी</small>
+            </a>
 
-        <!-- Mobile toggle -->
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+            <!-- Mobile toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-        <!-- Nav Links -->
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-center">
-                <li class="nav-item">
-                    <a class="nav-link" href="/">🏠 Home</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/schemes">📋 Schemes</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/eligibility">✅ Check Eligibility</a>
-                </li>
-                <li class="nav-item ms-2">
-                    <a class="btn btn-login" href="/login">Login</a>
-                </li>
-            </ul>
+            <!-- Nav Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">🏠 <%= t('nav.home') %></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/schemes">📋 <%= t('nav.schemes') %></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/eligibility">✅ <%= t('nav.checkEligibility') %></a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a href="?lang=hi" class="btn btn-sm btn-outline-light me-1">हिं</a>
+                        <a href="?lang=en" class="btn btn-sm btn-outline-light">EN</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-login" href="/login">
+                            <%= t('nav.login') %>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>

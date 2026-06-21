@@ -1,25 +1,31 @@
 <%- include('layouts/header') %>
 
-<div class="container py-5">
-    <div class="text-center mb-5">
-        <h2 class="fw-800">📋 Saari Sarkari Schemes</h2>
-        <p class="text-muted">Sabhi schemes ki list — apni zarurat ki scheme dhundo</p>
-    </div>
-
-    <div class="row g-4">
-        <% schemes.forEach(scheme => { %>
-        <div class="col-md-4">
-            <div class="scheme-card">
-                <div class="scheme-card-category"><%= scheme.category %></div>
-                <h5 class="scheme-card-title"><%= scheme.name_hindi %></h5>
-                <p class="scheme-card-desc"><%= scheme.description_hindi %></p>
-                <a href="/schemes/<%= scheme.id %>" class="btn btn-scheme-detail">
-                    Details Dekho →
-                </a>
-            </div>
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-800">📋 Saari Sarkari Schemes</h2>
+            <p class="text-muted">Sabhi schemes ki list — apni zarurat ki scheme dhundo</p>
         </div>
-        <% }) %>
-    </div>
-</div>
 
-<%- include('layouts/footer') %>
+        <div class="row g-4">
+                <% schemes.forEach(scheme=> { %>
+                    <div class="col-md-4">
+                        <div class="scheme-card">
+                            <div class="scheme-card-category">
+                                <%= scheme.category %>
+                            </div>
+                            <h5 class="scheme-card-title">
+                                <%= currentLang==='en' ? scheme.name : scheme.name_hindi %>
+                            </h5>
+                            <p class="scheme-card-desc">
+                                <%= currentLang==='en' ? scheme.benefit : scheme.description_hindi %>
+                            </p>
+                            <a href="/schemes/<%= scheme.id %>" class="btn btn-scheme-detail">
+                                <%= t('home.viewDetails') %> →
+                            </a>
+                        </div>
+                    </div>
+                    <% }) %>
+        </div>
+    </div>
+
+    <%- include('layouts/footer') %>

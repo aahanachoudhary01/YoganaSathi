@@ -1,0 +1,39 @@
+{
+  "nav": {
+    "home": "Home",
+    "schemes": "Schemes",
+    "checkEligibility": "Check Eligibility",
+    "login": "Login"
+  },
+  "home": {
+    "heroTitle1": "Find Your",
+    "heroTitle2": "Scheme",
+    "heroTitle3": "",
+    "heroTitle4": "In Your Language",
+    "heroSubtitle": "Government schemes are for you — but which ones? Just share your details, we'll tell you exactly what you're eligible for.",
+    "checkEligibilityBtn": "Check Eligibility",
+    "allSchemesBtn": "All Schemes",
+    "howItWorks": "How It Works?",
+    "step1Title": "Share Your Details",
+    "step1Desc": "Age, occupation, category — fill the form or just speak",
+    "step2Title": "AI Will Match",
+    "step2Desc": "Our system instantly tells you which schemes you qualify for",
+    "step3Title": "Apply",
+    "step3Desc": "Document checklist and nearest center — all in one place"
+  },
+  "eligibility": {
+    "title": "Check Your Eligibility",
+    "subtitle": "Fill your details — we'll tell you which schemes you qualify for",
+    "age": "Age",
+    "gender": "Gender",
+    "state": "State",
+    "category": "Category",
+    "occupation": "Occupation",
+    "submitBtn": "Find My Schemes"
+  },
+  "footer": {
+    "tagline": "Your Language, Your Scheme",
+    "quickLinks": "Quick Links",
+    "dataSource": "Data Source"
+  }
+}

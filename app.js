@@ -10,6 +10,9 @@ const path = require("path");
 const mongoose = require("mongoose");
 const Scheme = require("./models/schema");
 const User = require("./models/user");
+const i18next = require("i18next");
+const Backend = require("i18next-fs-backend");
+const i18nextMiddleware = require("i18next-http-middleware");
 
 
 const authMiddleware = require("./middleware/auth");
@@ -30,23 +33,44 @@ async function main() {
 };
 
 
+i18next
+    .use(Backend)
+    .use(i18nextMiddleware.LanguageDetector)
+    .init({
+        backend: {
+            loadPath: path.join(__dirname, "locales/{{lng}}/translation.json")
+        },
+        fallbackLng: "hi",
+        preload: ["hi", "en"],
+        detection: {
+            order: ["querystring", "cookie"],  // querystring PEHLE check ho
+            caches: ["cookie"],
+            lookupCookie: "lang",
+            lookupQuerystring: "lang"
+        }
+    });
+
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
+app.use(i18nextMiddleware.handle(i18next));
+
+// FIX: t() function ko EJS views mein available banao
+app.use((req, res, next) => {
+    res.locals.t = req.t;
+    next();
+});
+
 
 app.get("/" ,async (req , res) => {
     try {
         const schemes = await Scheme.find({});
-        res.render("home", { schemes });
+        res.render("home", { schemes, currentLang: req.language });
     } catch (err) {
         res.status(500).send("Server error");
     }
 });
-
-// app.get("/username/:name" , (req , res) => {
-//     console.log(req.params);
-//     res.send("hello i am listening");
-// });
 
 app.get("/api/schemes" , async (req , res) => {
     try {
@@ -65,7 +89,6 @@ app.get("/api/schemes" , async (req , res) => {
 });
 
 
-// GET /api/schemes/:id - ek scheme ka detail
 app.get("/api/schemes/:id", async (req, res) => {
     try {
         const scheme = await Scheme.findOne({ id: req.params.id });
@@ -90,12 +113,10 @@ app.get("/api/schemes/:id", async (req, res) => {
 });
 
 
-// POST /api/eligibility-check
 app.post("/api/eligibility-check", async (req, res) => {
     try {
         const { age, occupation, gender, category, landOwnership, bplStatus, state } = req.body;
 
-        // Server side validation
         if (!age || !occupation || !gender || !category) {
             return res.status(400).json({
                 success: false,
@@ -110,52 +131,33 @@ app.post("/api/eligibility-check", async (req, res) => {
             });
         }
 
-        // Saari schemes lao DB se
         const allSchemes = await Scheme.find({});
 
-        // Matching logic
         const matchedSchemes = allSchemes.filter(scheme => {
-
-            // PM Kisan
             if (scheme.id === "pm-kisan") {
                 return occupation === "farmer" && landOwnership === true;
             }
-
-            // Ayushman Bharat
             if (scheme.id === "ayushman-bharat-pmjay") {
                 return bplStatus === true;
             }
-
-            // PMAY Gramin
             if (scheme.id === "pm-awas-yojana-gramin") {
                 return bplStatus === true;
             }
-
-            // Ujjwala Yojana
             if (scheme.id === "pm-ujjwala-yojana") {
                 return gender === "female" && bplStatus === true;
             }
-
-            // Fasal Bima
             if (scheme.id === "pm-fasal-bima-yojana") {
                 return occupation === "farmer" && age >= 18 && age <= 70;
             }
-
-            // Kisan Credit Card
             if (scheme.id === "kisan-credit-card") {
                 return occupation === "farmer";
             }
-
-            // Old Age Pension
             if (scheme.id === "ignoaps-old-age-pension") {
                 return age >= 60 && bplStatus === true;
             }
-
-            // Widow Pension
             if (scheme.id === "ignwps-widow-pension") {
                 return gender === "female" && age >= 40 && age <= 79 && bplStatus === true;
             }
-
             return false;
         });
 
@@ -174,19 +176,13 @@ app.post("/api/eligibility-check", async (req, res) => {
 });
 
 
-
-
-// Step 1: User phone number bhejta hai - OTP generate hoga
-// GET /signup - form dikhao
 app.get("/signup", (req, res) => {
     res.render("signup");
 });
 
-// POST /send-otp - form submit hone pe (GET se POST mein change)
 app.post("/send-otp", (req, res) => {
     const { phone } = req.body;
     
-    // Server side validation
     if (!phone || phone.length !== 10 || !/^[0-9]{10}$/.test(phone)) {
         return res.render("signup", { 
             error: "Valid 10 digit phone number dalein" 
@@ -198,22 +194,18 @@ app.post("/send-otp", (req, res) => {
     
     console.log(`OTP for ${phone} is: ${otp}`);
     
-    // OTP verify page pe bhejo
     res.redirect(`/verify?phone=${phone}`);
 });
 
 
-// GET /verify - OTP form dikhao
 app.get("/verify", (req, res) => {
     const { phone } = req.query;
     res.render("verify-otp", { phone });
 });
 
-// POST /verify-otp - OTP check karo (GET wala remove karo)
 app.post("/verify-otp", (req, res) => {
     const { phone, otp } = req.body;
 
-    // Server side validation
     if (!otp || otp.length !== 4 || !/^[0-9]{4}$/.test(otp)) {
         return res.render("verify-otp", { 
             phone, 
@@ -235,7 +227,6 @@ app.post("/verify-otp", (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
-        // Login ke baad eligibility page pe bhejo
         res.redirect("/eligibility");
     } else {
         res.render("verify-otp", { 
@@ -245,18 +236,15 @@ app.post("/verify-otp", (req, res) => {
     }
 });
 
-// GET /eligibility - form dikhao
 app.get("/eligibility", (req, res) => {
     res.render("eligibility");
 });
 
-// POST /eligibility - form submit hone pe matching karo
 app.post("/eligibility", async (req, res) => {
     try {
         let { age, gender, state, category, occupation, 
               landOwnership, bplStatus } = req.body;
 
-        // Server side validation
         if (!age || !gender || !state || !category || !occupation) {
             return res.render("eligibility", {
                 error: "Sabhi starred (*) fields bharna zaroori hai"
@@ -270,14 +258,11 @@ app.post("/eligibility", async (req, res) => {
             });
         }
 
-        // Boolean convert karo
         landOwnership = landOwnership === "true";
         bplStatus = bplStatus === "true";
 
-        // Saari schemes lao
         const allSchemes = await Scheme.find({});
 
-        // Matching logic
         const matchedSchemes = allSchemes.filter(scheme => {
             if (scheme.id === "pm-kisan") {
                 return occupation === "farmer" && landOwnership === true;
@@ -307,12 +292,12 @@ app.post("/eligibility", async (req, res) => {
             return false;
         });
 
-        // Results page pe bhejo
         res.render("result", { 
-            matchedSchemes, 
-            userProfile: { age, gender, state, category, occupation, 
-                          landOwnership, bplStatus }
-        });
+    matchedSchemes, 
+    userProfile: { age, gender, state, category, occupation, 
+                  landOwnership, bplStatus },
+    currentLang: req.language
+});
 
     } catch (err) {
         console.log(err);
@@ -330,7 +315,7 @@ app.get("/schemes/:id", async (req, res) => {
         if (!scheme) {
             return res.status(404).send("Scheme not found");
         }
-        res.render("scheme-detail", { scheme });
+        res.render("scheme-detail", { scheme, currentLang: req.language });
     } catch (err) {
         res.status(500).send("Server error");
     }
@@ -339,14 +324,13 @@ app.get("/schemes/:id", async (req, res) => {
 app.get("/schemes", async (req, res) => {
     try {
         const schemes = await Scheme.find({});
-        res.render("schemes", { schemes });
+        res.render("schemes", { schemes, currentLang: req.language });
     } catch (err) {
         res.status(500).send("Server error");
     }
 });
 
 
-// POST /api/ai-match - natural language se eligibility check + matching
 app.post("/api/ai-match", async (req, res) => {
     try {
         const { userText } = req.body;
@@ -388,7 +372,6 @@ Sirf JSON return karo, koi explanation nahi.`;
         const cleanJson = responseText.replace(/```json|```/g, "").trim();
         const extractedData = JSON.parse(cleanJson);
 
-        // Server side validation - agar zaroori fields missing hain
         const { age, gender, occupation, category, landOwnership, bplStatus } = extractedData;
 
         if (!age || !occupation) {
@@ -400,7 +383,6 @@ Sirf JSON return karo, koi explanation nahi.`;
             });
         }
 
-        // Matching engine (same logic jo /eligibility route mein hai)
         const allSchemes = await Scheme.find({});
 
         const matchedSchemes = allSchemes.filter(scheme => {
@@ -447,7 +429,6 @@ Sirf JSON return karo, koi explanation nahi.`;
     }
 });
 
-// POST /api/chat - follow-up questions ka jawab
 app.post("/api/chat", async (req, res) => {
     try {
         const { question, schemeId } = req.body;
@@ -466,7 +447,6 @@ app.post("/api/chat", async (req, res) => {
             });
         }
 
-        // Scheme ka data lao agar schemeId diya hai
         let schemeContext = "";
         if (schemeId) {
             const scheme = await Scheme.findOne({ id: schemeId });
