@@ -447,6 +447,58 @@ Sirf JSON return karo, koi explanation nahi.`;
     }
 });
 
+// POST /api/chat - follow-up questions ka jawab
+app.post("/api/chat", async (req, res) => {
+    try {
+        const { question, schemeId } = req.body;
+
+        if (!question || question.trim().length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Sawaal likhein"
+            });
+        }
+
+        if (question.length > 300) {
+            return res.status(400).json({
+                success: false,
+                message: "Sawaal chota likhein"
+            });
+        }
+
+        // Scheme ka data lao agar schemeId diya hai
+        let schemeContext = "";
+        if (schemeId) {
+            const scheme = await Scheme.findOne({ id: schemeId });
+            if (scheme) {
+                schemeContext = `Scheme details: ${JSON.stringify(scheme)}`;
+            }
+        }
+
+        const prompt = `Tum YojanaSaathi ke AI assistant ho - rural Indian users ko government schemes ke baare mein madad karte ho.
+
+${schemeContext}
+
+User ka sawaal: "${question}"
+
+Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi pata, to official website check karne ko bolo. Kabhi bhi galat information mat do.`;
+
+        const result = await model.generateContent(prompt);
+        const answer = result.response.text();
+
+        res.json({
+            success: true,
+            answer: answer
+        });
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            success: false,
+            message: "Server error"
+        });
+    }
+});
 
 
 app.get("/logout" , (req , res)=> {
