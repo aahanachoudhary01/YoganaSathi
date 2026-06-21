@@ -501,6 +501,11 @@ Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi 
 });
 
 
+app.get("/ai-eligibility", (req, res) => {
+    res.render("ai-eligibility");
+});
+
+
 app.get("/logout" , (req , res)=> {
     res.clearCookie("token");
     res.send("Logged out auccessfully!");

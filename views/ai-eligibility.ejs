@@ -1,0 +1,67 @@
+<%- include('layouts/header') %>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            
+            <div class="text-center mb-4">
+                <h2 class="fw-800">🎤 Bolo Apni Jaankari</h2>
+                <p class="text-muted">Hindi mein bolo ya likho — AI samajh kar schemes batayega</p>
+            </div>
+
+            <div class="eligibility-card">
+                
+                <!-- Language Toggle -->
+                <div class="text-center mb-3">
+                    <button class="btn btn-sm btn-outline-secondary" id="langToggle">
+                        🌐 Language: <span id="currentLang">Hindi</span>
+                    </button>
+                </div>
+
+                <!-- Text Area -->
+                <div class="mb-3">
+                    <textarea 
+                        id="userText" 
+                        class="form-control form-control-lg" 
+                        rows="4" 
+                        placeholder="Jaise: Main UP ka kisan hoon, 45 saal, SC category, mere paas zameen hai..."
+                        maxlength="500"
+                    ></textarea>
+                    <small class="text-muted"><span id="charCount">0</span>/500 characters</small>
+                </div>
+
+                <!-- Mic + Submit Buttons -->
+                <div class="d-flex gap-2">
+                    <button id="micBtn" class="btn btn-mic" type="button">
+                        🎤 Bolo
+                    </button>
+                    <button id="submitBtn" class="btn btn-primary-custom flex-grow-1" type="button">
+                        🔍 Schemes Dhundo
+                    </button>
+                </div>
+
+                <!-- Listening indicator -->
+                <div id="listeningIndicator" class="text-center mt-3" style="display:none;">
+                    <span class="pulse-dot"></span> Sun raha hoon...
+                </div>
+
+                <!-- Loading -->
+                <div id="loadingIndicator" class="text-center mt-3" style="display:none;">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="text-muted mt-2">AI aapki jaankari samajh raha hai...</p>
+                </div>
+
+                <!-- Error -->
+                <div id="errorBox" class="alert alert-danger mt-3" style="display:none;"></div>
+            </div>
+
+            <!-- Results will be injected here -->
+            <div id="resultsContainer" class="mt-5"></div>
+
+        </div>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>
+
+<script src="/js/ai-eligibility.js"></script>
