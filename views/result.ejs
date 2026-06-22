@@ -1,115 +1,122 @@
 <%- include('layouts/header') %>
 
-<div class="container py-5">
+    <div class="container py-5">
 
-    <!-- Result Header -->
-    <div class="text-center mb-5">
-        <% if(matchedSchemes.length > 0) { %>
-            <h2 class="fw-800">🎉 Aapko <%= matchedSchemes.length %> Schemes Milti Hain!</h2>
-            <p class="text-muted">Aapki details ke hisaab se ye schemes aapke liye hain</p>
-        <% } else { %>
-            <h2 class="fw-800">😔 Koi Scheme Match Nahi Hui</h2>
-            <p class="text-muted">Apni details check karke dobara try karo</p>
-            <a href="/eligibility" class="btn btn-primary-custom mt-3">
-                🔄 Dobara Check Karo
-            </a>
-        <% } %>
-    </div>
-
-    <!-- User Profile Summary -->
-    <div class="profile-summary mb-5">
-        <h6 class="text-muted mb-3">📋 Aapki Details:</h6>
-        <div class="d-flex flex-wrap gap-2">
-            <span class="profile-tag">🎂 Age: <%= userProfile.age %></span>
-            <span class="profile-tag">👤 <%= userProfile.gender %></span>
-            <span class="profile-tag">🏷️ <%= userProfile.category %></span>
-            <span class="profile-tag">💼 <%= userProfile.occupation %></span>
-            <span class="profile-tag">🌍 <%= userProfile.state %></span>
-            <% if(userProfile.landOwnership) { %>
-                <span class="profile-tag">🌾 Zameen hai</span>
-            <% } %>
-            <% if(userProfile.bplStatus) { %>
-                <span class="profile-tag">📄 BPL Card hai</span>
-            <% } %>
+        <!-- Result Header -->
+        <div class="text-center mb-5">
+            <% if(matchedSchemes.length> 0) { %>
+                <h2 class="fw-800">🎉 Aapko <%= matchedSchemes.length %> Schemes Milti Hain!</h2>
+                <p class="text-muted">Aapki details ke hisaab se ye schemes aapke liye hain</p>
+                <% } else { %>
+                    <h2 class="fw-800">😔 Koi Scheme Match Nahi Hui</h2>
+                    <p class="text-muted">Apni details check karke dobara try karo</p>
+                    <a href="/eligibility" class="btn btn-primary-custom mt-3">
+                        🔄 Dobara Check Karo
+                    </a>
+                    <% } %>
         </div>
-        <a href="/eligibility" class="btn btn-sm btn-outline-secondary mt-2">
-            ✏️ Details Badlo
-        </a>
-    </div>
 
-    <!-- Matched Schemes -->
-    <div class="row g-4">
-        <% matchedSchemes.forEach((scheme, index) => { %>
-        <div class="col-md-6">
-            <div class="result-card">
-                
-                <!-- Card Header -->
-                <div class="result-card-header">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <span class="result-category"><%= scheme.category %></span>
-                            <h5 class="result-title mt-2"><%= scheme.name_hindi %></h5>
-                            <p class="result-name-en"><%= scheme.name %></p>
+        <!-- User Profile Summary -->
+        <div class="profile-summary mb-5">
+            <h6 class="text-muted mb-3">📋 Aapki Details:</h6>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="profile-tag">🎂 Age: <%= userProfile.age %></span>
+                <span class="profile-tag">👤 <%= userProfile.gender %></span>
+                <span class="profile-tag">🏷️ <%= userProfile.category %></span>
+                <span class="profile-tag">💼 <%= userProfile.occupation %></span>
+                <span class="profile-tag">🌍 <%= userProfile.state %></span>
+                <% if(userProfile.landOwnership) { %>
+                    <span class="profile-tag">🌾 Zameen hai</span>
+                    <% } %>
+                        <% if(userProfile.bplStatus) { %>
+                            <span class="profile-tag">📄 BPL Card hai</span>
+                            <% } %>
+            </div>
+            <a href="/eligibility" class="btn btn-sm btn-outline-secondary mt-2">
+                ✏️ Details Badlo
+            </a>
+        </div>
+
+        <!-- Matched Schemes -->
+        <div class="row g-4">
+            <% matchedSchemes.forEach((scheme, index)=> { %>
+                <div class="col-md-6">
+                    <div class="result-card">
+
+                        <!-- Card Header -->
+                        <div class="result-card-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="result-category">
+                                        <%= scheme.category %>
+                                    </span>
+                                    <h5 class="result-title mt-2">
+                                        <%= currentLang==='en' ? scheme.name : scheme.name_hindi %>
+                                    </h5>
+                                    <p class="result-name-en">
+                                        <%= scheme.name %>
+                                    </p>
+                                </div>
+                                <span class="result-number">#<%= index + 1 %></span>
+                            </div>
                         </div>
-                        <span class="result-number">#<%= index + 1 %></span>
+
+                        <!-- Card Body -->
+                        <div class="result-card-body">
+
+                            <!-- Benefit -->
+                            <div class="result-benefit">
+                                <span class="benefit-label">💰 Faayda:</span>
+                                <p class="benefit-text">
+                                    <%= scheme.benefit %>
+                                </p>
+                            </div>
+
+                            <!-- Documents -->
+                            <div class="result-docs mt-3">
+                                <span class="docs-label">📄 Documents Chahiye:</span>
+                                <ul class="docs-list mt-2">
+                                    <% scheme.documents_required.slice(0,3).forEach(doc=> { %>
+                                        <li>
+                                            <%= doc %>
+                                        </li>
+                                        <% }) %>
+                                            <% if(scheme.documents_required.length> 3) { %>
+                                                <li class="text-muted">
+                                                    +<%= scheme.documents_required.length - 3 %> aur...
+                                                </li>
+                                                <% } %>
+                                </ul>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-flex gap-2 mt-3">
+                                <a href="/schemes/<%= scheme.id %>" class="btn btn-primary-custom flex-grow-1">
+                                    Full Detail →
+                                </a>
+                                <a href="<%= scheme.official_link %>" target="_blank" class="btn btn-outline-custom">
+                                    Official Site 🔗
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
+                <% }) %>
+        </div>
 
-                <!-- Card Body -->
-                <div class="result-card-body">
-                    
-                    <!-- Benefit -->
-                    <div class="result-benefit">
-                        <span class="benefit-label">💰 Faayda:</span>
-                        <p class="benefit-text"><%= scheme.benefit %></p>
-                    </div>
-
-                    <!-- Documents -->
-                    <div class="result-docs mt-3">
-                        <span class="docs-label">📄 Documents Chahiye:</span>
-                        <ul class="docs-list mt-2">
-                            <% scheme.documents_required.slice(0,3).forEach(doc => { %>
-                                <li><%= doc %></li>
-                            <% }) %>
-                            <% if(scheme.documents_required.length > 3) { %>
-                                <li class="text-muted">
-                                    +<%= scheme.documents_required.length - 3 %> aur...
-                                </li>
-                            <% } %>
-                        </ul>
-                    </div>
-
-                    <!-- Buttons -->
-                    <div class="d-flex gap-2 mt-3">
-                        <a href="/schemes/<%= scheme.id %>" 
-                           class="btn btn-primary-custom flex-grow-1">
-                            Full Detail →
-                        </a>
-                        <a href="<%= scheme.official_link %>" 
-                           target="_blank"
-                           class="btn btn-outline-custom">
-                            Official Site 🔗
-                        </a>
-                    </div>
+        <!-- Bottom CTA -->
+        <% if(matchedSchemes.length> 0) { %>
+            <div class="text-center mt-5">
+                <div class="cta-box">
+                    <h5>📍 Apply Kahan Karein?</h5>
+                    <p class="text-muted">Nearest CSC Center dhundho — wahan free mein apply karwa sakte ho</p>
+                    <a href="/csc-centers" class="btn btn-primary-custom">
+                        🗺️ Nearest Center Dhundo
+                    </a>
                 </div>
             </div>
-        </div>
-        <% }) %>
+            <% } %>
+
     </div>
 
-    <!-- Bottom CTA -->
-    <% if(matchedSchemes.length > 0) { %>
-    <div class="text-center mt-5">
-        <div class="cta-box">
-            <h5>📍 Apply Kahan Karein?</h5>
-            <p class="text-muted">Nearest CSC Center dhundho — wahan free mein apply karwa sakte ho</p>
-            <a href="/csc-centers" class="btn btn-primary-custom">
-                🗺️ Nearest Center Dhundo
-            </a>
-        </div>
-    </div>
-    <% } %>
-
-</div>
-
-<%- include('layouts/footer') %>
+    <%- include('layouts/footer') %>
