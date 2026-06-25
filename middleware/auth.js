@@ -1,10 +1,11 @@
 const jwt = require("jsonwebtoken");
 
 module.exports = (req, res, next) => {
-    const token = req.cookies && req.cookies.token; // ✅ safely check karo
+    const token = req.cookies && req.cookies.token;
     
     if (!token) {
-        return res.send("Please login first - /send-otp pe jao"); // redirect nahi, simple message
+        // Login page pe bhejo with message
+        return res.redirect("/signup?message=login-required");
     }
     
     try {
@@ -13,6 +14,6 @@ module.exports = (req, res, next) => {
         next();
     } catch (err) {
         res.clearCookie("token");
-        return res.send("Token invalid hai, dobara login karo");
+        return res.redirect("/signup?message=session-expired");
     }
 };

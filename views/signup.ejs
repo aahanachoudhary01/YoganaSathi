@@ -7,7 +7,10 @@
                     <!-- Header -->
                     <div class="auth-card-header text-center">
                         <h4>🏛️ YojanaSaathi</h4>
-                        <p>Apna phone number dalo — OTP aayega</p>
+                        <p>
+                            <%= currentLang==='en' ? 'Enter your phone number to login or register'
+                                : 'लॉगिन या रजिस्टर करने के लिए अपना मोबाइल नंबर दर्ज करें' %>
+                        </p>
                     </div>
 
                     <% if(typeof error !=='undefined' ) { %>
@@ -16,29 +19,45 @@
                         </div>
                         <% } %>
 
-                            <!-- Form -->
-                            <div class="auth-card-body">
-                                <form action="/send-otp" method="POST">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-600">Phone Number</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text">+91</span>
-                                            <input type="tel" name="phone" class="form-control form-control-lg"
-                                                placeholder="9999999999" maxlength="10" minlength="10"
-                                                pattern="[0-9]{10}" required>
+                            <% if(typeof query !=='undefined' && query.message==='login-required' ) { %>
+                                <div class="alert alert-warning text-center">
+                                    🔒 <%= currentLang==='en' ? 'Please login first to check eligibility'
+                                        : 'आगे बढ़ने के लिए पहले लॉगिन करें' %>
+                                </div>
+                                <% } %>
+
+                                    <% if(typeof query !=='undefined' && query.message==='session-expired' ) { %>
+                                        <div class="alert alert-warning text-center">
+                                            ⏰ <%= currentLang==='en' ? 'Session expired, please login again'
+                                                : 'सत्र समाप्त हो गया, कृपया पुनः लॉगिन करें' %>
                                         </div>
-                                        <small class="text-muted">10 digit mobile number dalein</small>
-                                    </div>
+                                        <% } %>
 
-                                    <button type="submit" class="btn btn-primary-custom w-100 btn-lg mt-2">
-                                        OTP Bhejo 📱
-                                    </button>
-                                </form>
+                                            <!-- Form -->
+                                            <div class="auth-card-body">
+                                                <form action="/send-otp" method="POST">
+                                                    <div class="mb-3">
+                                                        <label class="form-label fw-600">Phone Number</label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">+91</span>
+                                                            <input type="tel" name="phone"
+                                                                class="form-control form-control-lg"
+                                                                placeholder="9999999999" maxlength="10" minlength="10"
+                                                                pattern="[0-9]{10}" required>
+                                                        </div>
+                                                        <small class="text-muted">10 digit mobile number dalein</small>
+                                                    </div>
 
-                                <p class="text-center mt-3 text-muted">
-                                    <small>OTP aapke phone pe aayega — free service</small>
-                                </p>
-                            </div>
+                                                    <button type="submit"
+                                                        class="btn btn-primary-custom w-100 btn-lg mt-2">
+                                                        OTP Bhejo 📱
+                                                    </button>
+                                                </form>
+
+                                                <p class="text-center mt-3 text-muted">
+                                                    <small>OTP aapke phone pe aayega — free service</small>
+                                                </p>
+                                            </div>
                 </div>
             </div>
         </div>

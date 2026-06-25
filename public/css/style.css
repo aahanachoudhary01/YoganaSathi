@@ -664,3 +664,31 @@ body {
     color: white;
     border-color: var(--primary);
 }
+
+/* Language Switcher */
+.lang-switcher {
+    display: flex;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 3px;
+    gap: 2px;
+}
+
+.lang-btn-nav {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.lang-btn-nav.active {
+    background: white;
+    color: var(--primary);
+}
+
+.lang-btn-nav:hover {
+    color: white;
+}

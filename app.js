@@ -59,6 +59,20 @@ app.use(i18nextMiddleware.handle(i18next));
 // FIX: t() function ko EJS views mein available banao
 app.use((req, res, next) => {
     res.locals.t = req.t;
+    res.locals.currentLang = req.language;
+    
+    // JWT token check karo — logged in hai to currentUser set karo
+    const token = req.cookies.token;
+    if (token) {
+        try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            res.locals.currentUser = decoded;
+        } catch (err) {
+            res.locals.currentUser = null;
+        }
+    } else {
+        res.locals.currentUser = null;
+    }
     next();
 });
 
@@ -195,7 +209,7 @@ app.post("/api/eligibility-check", async (req, res) => {
 
 
 app.get("/signup", (req, res) => {
-    res.render("signup");
+    res.render("signup", { query: req.query });
 });
 
 app.post("/send-otp", (req, res) => {
@@ -254,11 +268,11 @@ app.post("/verify-otp", (req, res) => {
     }
 });
 
-app.get("/eligibility", (req, res) => {
+app.get("/eligibility", authMiddleware ,  (req, res) => {
     res.render("eligibility");
 });
 
-app.post("/eligibility", async (req, res) => {
+app.post("/eligibility",authMiddleware ,  async (req, res) => {
     try {
         let { age, gender, state, category, occupation, 
               landOwnership, bplStatus } = req.body;
@@ -499,18 +513,18 @@ Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi 
 });
 
 
-// app.get("/ai-eligibility", (req, res) => {
+// app.get("/ai-eligibility", authMiddleware ,  (req, res) => {
 //     res.render("ai-eligibility");
 // });
 
-app.get("/csc-centers" , (req , res) => {
+app.get("/csc-centers" , authMiddleware ,  (req , res) => {
     res.render("csc-centers");
-})
+});
 
 
-app.get("/logout" , (req , res)=> {
+app.get("/logout", (req, res) => {
     res.clearCookie("token");
-    res.send("Logged out auccessfully!");
+    res.redirect("/");
 });
 
 app.listen(8080 , () => {
