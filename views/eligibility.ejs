@@ -1,148 +1,391 @@
 <%- include('layouts/header') %>
 
-    <div class="container py-5">
-        <div class="row justify-content-center">
-            <div class="col-md-7">
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
 
-                <!-- Page Header -->
-                <div class="text-center mb-4">
-                    <h2 class="fw-800">🎯 Apni Eligibility Check Karo</h2>
-                    <p class="text-muted">Apni details bharо — hum batayenge kaunsi schemes aapko milti hain</p>
-                </div>
-
-                <!-- Form Card -->
-                <div class="eligibility-card">
-
-                    <% if(typeof error !=='undefined' ) { %>
-                        <div class="alert alert-danger">⚠️ <%= error %>
-                        </div>
-                        <% } %>
-
-                            <form action="/eligibility" method="POST">
-
-                                <!-- Row 1: Age + Gender -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-600">Umar (Age) *</label>
-                                        <input type="number" name="age" class="form-control form-control-lg"
-                                            placeholder="Jaise: 45" min="18" max="100" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-600">Ling (Gender) *</label>
-                                        <select name="gender" class="form-select form-select-lg" required>
-                                            <option value="">-- Chunein --</option>
-                                            <option value="male">Purush (Male)</option>
-                                            <option value="female">Mahila (Female)</option>
-                                            <option value="other">Anya (Other)</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!-- Row 2: State + Category -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-600">Rajya (State) *</label>
-                                        <select name="state" class="form-select form-select-lg" required>
-                                            <option value="">-- Chunein --</option>
-                                            <option value="UP">Uttar Pradesh</option>
-                                            <option value="MP">Madhya Pradesh</option>
-                                            <option value="RJ">Rajasthan</option>
-                                            <option value="BR">Bihar</option>
-                                            <option value="HR">Haryana</option>
-                                            <option value="PB">Punjab</option>
-                                            <option value="GJ">Gujarat</option>
-                                            <option value="MH">Maharashtra</option>
-                                            <option value="WB">West Bengal</option>
-                                            <option value="OR">Odisha</option>
-                                            <option value="TN">Tamil Nadu</option>
-                                            <option value="KA">Karnataka</option>
-                                            <option value="AP">Andhra Pradesh</option>
-                                            <option value="TG">Telangana</option>
-                                            <option value="KL">Kerala</option>
-                                            <option value="JH">Jharkhand</option>
-                                            <option value="CG">Chhattisgarh</option>
-                                            <option value="UK">Uttarakhand</option>
-                                            <option value="HP">Himachal Pradesh</option>
-                                            <option value="AS">Assam</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label fw-600">Varg (Category) *</label>
-                                        <select name="category" class="form-select form-select-lg" required>
-                                            <option value="">-- Chunein --</option>
-                                            <option value="SC">SC (Anusuchit Jati)</option>
-                                            <option value="ST">ST (Anusuchit Janjati)</option>
-                                            <option value="OBC">OBC (Pichda Varg)</option>
-                                            <option value="General">General (Samanya)</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!-- Row 3: Occupation -->
-                                <div class="mb-3">
-                                    <label class="form-label fw-600">Peshaa (Occupation) *</label>
-                                    <select name="occupation" class="form-select form-select-lg" required>
-                                        <option value="">-- Chunein --</option>
-                                        <option value="farmer">Kisan (Farmer)</option>
-                                        <option value="laborer">Majdoor (Laborer)</option>
-                                        <option value="self-employed">Khud ka kaam (Self Employed)</option>
-                                        <option value="unemployed">Berozgar (Unemployed)</option>
-                                        <option value="student">Vidyarthi (Student)</option>
-                                        <option value="other">Anya (Other)</option>
-                                    </select>
-                                </div>
-
-                                <!-- Zameen -->
-                                <div class="col-md-6">
-                                    <label class="form-label fw-600">Zameen hai? (Land Ownership)</label>
-                                    <div class="d-flex gap-3 mt-2">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="landOwnership"
-                                                value="true" id="landYes">
-                                            <label class="form-check-label" for="landYes">
-                                                Haan ✅
-                                            </label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="landOwnership"
-                                                value="false" id="landNo">
-                                            <label class="form-check-label" for="landNo">
-                                                Nahi ❌
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- BPL -->
-                                <div class="col-md-6">
-                                    <label class="form-label fw-600">BPL Card hai? (Below Poverty Line)</label>
-                                    <div class="d-flex gap-3 mt-2">
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="bplStatus" value="true"
-                                                id="bplYes">
-                                            <label class="form-check-label" for="bplYes">
-                                                Haan ✅
-                                            </label>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="bplStatus" value="false"
-                                                id="bplNo">
-                                            <label class="form-check-label" for="bplNo">
-                                                Nahi ❌
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Submit -->
-                                <button type="submit" class="btn btn-primary-custom w-100 btn-lg">
-                                    🔍 Meri Schemes Dhundo
-                                </button>
-
-                            </form>
-                </div>
+            <!-- Page Header -->
+            <div class="text-center mb-4">
+                <h2 class="fw-800">🎯 Apni Eligibility Check Karo</h2>
+                <p class="text-muted">Voice mein bolo ya form bharo — dono se schemes milegi</p>
             </div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-tabs nav-tabs-custom mb-4" id="eligibilityTabs">
+                <li class="nav-item">
+                    <button class="nav-link active" id="voice-tab" 
+                            onclick="switchTab('voice')">
+                        🎤 Voice / AI se Batao
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="form-tab" 
+                            onclick="switchTab('form')">
+                        📝 Form Bharo
+                    </button>
+                </li>
+            </ul>
+
+            <!-- TAB 1: Voice/AI -->
+            <div id="voiceTab" class="eligibility-card mb-4">
+
+                <div class="text-center mb-3">
+                    <p class="text-muted">Hindi mein bolo ya likho — AI samajh kar schemes batayega</p>
+                    <div class="mb-2">
+                        <button class="btn btn-sm btn-outline-secondary" id="langToggle">
+                            🌐 Voice Language: <span id="currentLang">Hindi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <textarea 
+                        id="userText" 
+                        class="form-control form-control-lg" 
+                        rows="3" 
+                        placeholder="Jaise: Main Rajasthan ka kisan hoon, 45 saal, SC category, zameen hai, BPL card bhi hai..."
+                        maxlength="500"
+                    ></textarea>
+                    <small class="text-muted"><span id="charCount">0</span>/500</small>
+                </div>
+
+                <div class="d-flex gap-2 mb-3">
+                    <button id="micBtn" class="btn btn-mic" type="button">
+                        🎤 Bolo
+                    </button>
+                    <button id="submitAiBtn" class="btn btn-primary-custom flex-grow-1" type="button">
+                        🔍 AI se Schemes Dhundo
+                    </button>
+                </div>
+
+                <!-- Indicators -->
+                <div id="listeningIndicator" class="text-center mt-2" style="display:none;">
+                    <span class="pulse-dot"></span> Sun raha hoon...
+                </div>
+                <div id="loadingIndicator" class="text-center mt-2" style="display:none;">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="text-muted mt-2">AI samajh raha hai...</p>
+                </div>
+                <div id="errorBox" class="alert alert-danger mt-2" style="display:none;"></div>
+
+                <!-- AI Results -->
+                <div id="aiResultsContainer" class="mt-4"></div>
+            </div>
+
+            <!-- TAB 2: Manual Form -->
+            <div id="formTab" class="eligibility-card" style="display:none;">
+
+                <% if(typeof error !== 'undefined') { %>
+                    <div class="alert alert-danger">⚠️ <%= error %></div>
+                <% } %>
+
+                <form action="/eligibility" method="POST">
+
+                    <!-- Row 1: Age + Gender -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Umar (Age) *</label>
+                            <input type="number" name="age" class="form-control form-control-lg"
+                                placeholder="Jaise: 45" min="18" max="100" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Ling (Gender) *</label>
+                            <select name="gender" class="form-select form-select-lg" required>
+                                <option value="">-- Chunein --</option>
+                                <option value="male">Purush (Male)</option>
+                                <option value="female">Mahila (Female)</option>
+                                <option value="other">Anya (Other)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: State + Category -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Rajya (State) *</label>
+                            <select name="state" class="form-select form-select-lg" required>
+                                <option value="">-- Chunein --</option>
+                                <option value="UP">Uttar Pradesh</option>
+                                <option value="MP">Madhya Pradesh</option>
+                                <option value="RJ">Rajasthan</option>
+                                <option value="BR">Bihar</option>
+                                <option value="HR">Haryana</option>
+                                <option value="PB">Punjab</option>
+                                <option value="GJ">Gujarat</option>
+                                <option value="MH">Maharashtra</option>
+                                <option value="WB">West Bengal</option>
+                                <option value="OR">Odisha</option>
+                                <option value="TN">Tamil Nadu</option>
+                                <option value="KA">Karnataka</option>
+                                <option value="AP">Andhra Pradesh</option>
+                                <option value="TG">Telangana</option>
+                                <option value="KL">Kerala</option>
+                                <option value="JH">Jharkhand</option>
+                                <option value="CG">Chhattisgarh</option>
+                                <option value="UK">Uttarakhand</option>
+                                <option value="HP">Himachal Pradesh</option>
+                                <option value="AS">Assam</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Varg (Category) *</label>
+                            <select name="category" class="form-select form-select-lg" required>
+                                <option value="">-- Chunein --</option>
+                                <option value="SC">SC (Anusuchit Jati)</option>
+                                <option value="ST">ST (Anusuchit Janjati)</option>
+                                <option value="OBC">OBC (Pichda Varg)</option>
+                                <option value="General">General (Samanya)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Occupation -->
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Peshaa (Occupation) *</label>
+                        <select name="occupation" class="form-select form-select-lg" required>
+                            <option value="">-- Chunein --</option>
+                            <option value="farmer">Kisan (Farmer)</option>
+                            <option value="laborer">Majdoor (Laborer)</option>
+                            <option value="self-employed">Khud ka kaam (Self Employed)</option>
+                            <option value="unemployed">Berozgar (Unemployed)</option>
+                            <option value="student">Vidyarthi (Student)</option>
+                            <option value="other">Anya (Other)</option>
+                        </select>
+                    </div>
+
+                    <!-- Row 4: Land + BPL -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Zameen hai?</label>
+                            <div class="d-flex gap-3 mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" 
+                                           name="landOwnership" value="true" id="landYes">
+                                    <label class="form-check-label" for="landYes">Haan ✅</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" 
+                                           name="landOwnership" value="false" id="landNo">
+                                    <label class="form-check-label" for="landNo">Nahi ❌</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">BPL Card hai?</label>
+                            <div class="d-flex gap-3 mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" 
+                                           name="bplStatus" value="true" id="bplYes">
+                                    <label class="form-check-label" for="bplYes">Haan ✅</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" 
+                                           name="bplStatus" value="false" id="bplNo">
+                                    <label class="form-check-label" for="bplNo">Nahi ❌</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-primary-custom w-100 btn-lg">
+                        🔍 Meri Schemes Dhundo
+                    </button>
+
+                </form>
+            </div>
+
         </div>
     </div>
+</div>
 
-    <%- include('layouts/footer') %>
+<%- include('layouts/footer') %>
+
+<script>
+// ===== TAB SWITCHING =====
+let recognition = null; 
+
+function switchTab(tab) {
+    // Mic band karo agar chal raha hai
+    if (recognition) {
+        recognition.stop();
+        recognition = null;
+        listeningIndicator.style.display = "none";
+        micBtn.disabled = false;
+    }
+
+    if (tab === 'voice') {
+        document.getElementById('voiceTab').style.display = 'block';
+        document.getElementById('formTab').style.display = 'none';
+        document.getElementById('voice-tab').classList.add('active');
+        document.getElementById('form-tab').classList.remove('active');
+    } else {
+        document.getElementById('voiceTab').style.display = 'none';
+        document.getElementById('formTab').style.display = 'block';
+        document.getElementById('voice-tab').classList.remove('active');
+        document.getElementById('form-tab').classList.add('active');
+    }
+}
+
+// ===== VOICE INPUT =====
+const micBtn = document.getElementById("micBtn");
+const userText = document.getElementById("userText");
+const charCount = document.getElementById("charCount");
+const listeningIndicator = document.getElementById("listeningIndicator");
+const loadingIndicator = document.getElementById("loadingIndicator");
+const errorBox = document.getElementById("errorBox");
+const aiResultsContainer = document.getElementById("aiResultsContainer");
+
+let currentLang = "hi-IN";
+
+userText.addEventListener("input", () => {
+    charCount.textContent = userText.value.length;
+});
+
+// Language toggle
+document.getElementById("langToggle").addEventListener("click", () => {
+    if (currentLang === "hi-IN") {
+        currentLang = "en-IN";
+        document.getElementById("currentLang").textContent = "English";
+    } else {
+        currentLang = "hi-IN";
+        document.getElementById("currentLang").textContent = "Hindi";
+    }
+});
+
+// Mic button
+micBtn.addEventListener("click", () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        showError("Aapka browser voice input support nahi karta. Chrome use karein.");
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = currentLang;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+        listeningIndicator.style.display = "block";
+        micBtn.disabled = true;
+        userText.value = "";
+        charCount.textContent = "0";
+    };
+
+    recognition.onresult = (event) => {
+        userText.value = event.results[0][0].transcript;
+        charCount.textContent = userText.value.length;
+    };
+
+    recognition.onerror = (event) => {
+        if (event.error === "not-allowed") {
+            showError("Microphone permission allow karein");
+        } else {
+            showError("Voice samajh nahi aaya, dobara try karein");
+        }
+    };
+
+    recognition.onend = () => {
+        listeningIndicator.style.display = "none";
+        micBtn.disabled = false;
+    };
+
+    recognition.start();
+});
+
+// AI Submit
+document.getElementById("submitAiBtn").addEventListener("click", async () => {
+    const text = userText.value.trim();
+
+    if (text.length === 0) {
+        showError("Pehle kuch likhein ya bolein");
+        return;
+    }
+    if (text.length > 500) {
+        showError("Text bahut lamba hai");
+        return;
+    }
+
+    loadingIndicator.style.display = "block";
+    aiResultsContainer.innerHTML = "";
+    document.getElementById("submitAiBtn").disabled = true;
+
+    try {
+        const response = await fetch("/api/ai-match", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userText: text })
+        });
+
+        const data = await response.json();
+        loadingIndicator.style.display = "none";
+        document.getElementById("submitAiBtn").disabled = false;
+
+        if (!data.success) {
+            showError(data.message || "Kuch error aaya");
+            return;
+        }
+
+        if (data.needsMoreInfo) {
+            showError(data.message || "Thodi aur jaankari chahiye");
+            return;
+        }
+
+        renderResults(data);
+
+    } catch (err) {
+        loadingIndicator.style.display = "none";
+        document.getElementById("submitAiBtn").disabled = false;
+        showError("Server se connect nahi ho paya");
+    }
+});
+
+function showError(msg) {
+    errorBox.textContent = "⚠️ " + msg;
+    errorBox.style.display = "block";
+    setTimeout(() => { errorBox.style.display = "none"; }, 5000);
+}
+
+function renderResults(data) {
+    if (data.matchedSchemes.length === 0) {
+        aiResultsContainer.innerHTML = `
+            <div class="text-center py-4">
+                <h5>😔 Koi Scheme Match Nahi Hui</h5>
+                <p class="text-muted">Apni details dobara check karein</p>
+            </div>`;
+        return;
+    }
+
+    let html = `<h5 class="text-center mb-4">🎉 Aapko ${data.matchedSchemes.length} Schemes Milti Hain!</h5>`;
+    html += `<div class="row g-3">`;
+
+    data.matchedSchemes.forEach((scheme, index) => {
+        html += `
+        <div class="col-md-6">
+            <div class="result-card">
+                <div class="result-card-header">
+                    <span class="result-category">${escapeHtml(scheme.category)}</span>
+                    <h6 class="result-title mt-2">${escapeHtml(scheme.name_hindi)}</h6>
+                </div>
+                <div class="result-card-body">
+                    <p class="benefit-text">${escapeHtml(scheme.benefit)}</p>
+                    <a href="/schemes/${escapeHtml(scheme.id)}" 
+                       class="btn btn-primary-custom w-100 mt-2">
+                        Full Detail →
+                    </a>
+                </div>
+            </div>
+        </div>`;
+    });
+
+    html += `</div>`;
+    aiResultsContainer.innerHTML = html;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>

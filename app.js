@@ -63,13 +63,31 @@ app.use((req, res, next) => {
 });
 
 
-app.get("/" ,async (req , res) => {
+app.get("/", async (req, res) => {
     try {
+        // Agar language pehle se set nahi hai to choose-language pe bhejo
+        if (!req.cookies.lang) {
+            return res.redirect("/choose-language");
+        }
         const schemes = await Scheme.find({});
         res.render("home", { schemes, currentLang: req.language });
     } catch (err) {
         res.status(500).send("Server error");
     }
+});
+
+// Language selection page
+app.get("/choose-language", (req, res) => {
+    res.render("choose-language");
+});
+
+// Language set karo aur homepage pe bhejo
+app.get("/set-language", (req, res) => {
+    const { lang } = req.query;
+    if (lang === "hi" || lang === "en") {
+        res.cookie("lang", lang, { maxAge: 30 * 24 * 60 * 60 * 1000 }); // 30 din
+    }
+    res.redirect("/");
 });
 
 app.get("/api/schemes" , async (req , res) => {
@@ -481,9 +499,13 @@ Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi 
 });
 
 
-app.get("/ai-eligibility", (req, res) => {
-    res.render("ai-eligibility");
-});
+// app.get("/ai-eligibility", (req, res) => {
+//     res.render("ai-eligibility");
+// });
+
+app.get("/csc-centers" , (req , res) => {
+    res.render("csc-centers");
+})
 
 
 app.get("/logout" , (req , res)=> {

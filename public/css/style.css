@@ -588,3 +588,79 @@ body {
     50% { opacity: 0.3; }
     100% { opacity: 1; }
 }
+
+/* CSC Center Cards */
+.map-card {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.csc-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    position: relative;
+    height: 100%;
+}
+
+.csc-number {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--primary);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.csc-name {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 12px;
+    padding-right: 32px;
+}
+
+.csc-address, .csc-phone, .csc-timing {
+    font-size: 0.88rem;
+    color: #555;
+    margin-bottom: 6px;
+}
+
+.csc-distance {
+    background: #e8f5e9;
+    color: var(--primary);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 8px;
+}
+/* Custom Tabs */
+.nav-tabs-custom {
+    border-bottom: 2px solid #e0f0e8;
+    gap: 8px;
+}
+
+.nav-tabs-custom .nav-link {
+    border: 2px solid #e0f0e8;
+    border-radius: 12px 12px 0 0;
+    color: #555;
+    font-weight: 600;
+    padding: 10px 20px;
+    background: white;
+}
+
+.nav-tabs-custom .nav-link.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}

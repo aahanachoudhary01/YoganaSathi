@@ -1,0 +1,168 @@
+<%- include('layouts/header') %>
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-800">📍 Nearest CSC Center Dhundo</h2>
+        <p class="text-muted">Aapke nazdeek Common Service Centre — wahan jaake free mein apply karein</p>
+    </div>
+
+    <!-- Map Container -->
+    <div class="map-card mb-4">
+        <div id="map" style="height: 450px; border-radius: 16px;"></div>
+    </div>
+
+    <!-- CSC List -->
+    <div class="row g-4" id="cscList">
+        <!-- JS se inject hoga -->
+    </div>
+</div>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// Hardcoded CSC Centers — Rajasthan + UP (demo ke liye)
+const cscCenters = [
+    {
+        name: "CSC Center — Sanganer, Jaipur",
+        address: "Sanganer Main Market, Jaipur, Rajasthan",
+        phone: "0141-XXXXXXX",
+        lat: 26.8231,
+        lng: 75.8057,
+        timing: "Mon-Sat, 9AM-5PM"
+    },
+    {
+        name: "CSC Center — Amer, Jaipur",
+        address: "Amer Road, Jaipur, Rajasthan",
+        phone: "0141-XXXXXXX",
+        lat: 26.9855,
+        lng: 75.8513,
+        timing: "Mon-Sat, 10AM-4PM"
+    },
+    {
+        name: "CSC Center — Varanasi, UP",
+        address: "Lanka, Varanasi, Uttar Pradesh",
+        phone: "0542-XXXXXXX",
+        lat: 25.2677,
+        lng: 82.9913,
+        timing: "Mon-Sat, 9AM-5PM"
+    },
+    {
+        name: "CSC Center — Lucknow, UP",
+        address: "Hazratganj, Lucknow, Uttar Pradesh",
+        phone: "0522-XXXXXXX",
+        lat: 26.8467,
+        lng: 80.9462,
+        timing: "Mon-Sat, 9AM-5PM"
+    },
+    {
+        name: "CSC Center — Agra, UP",
+        address: "Sanjay Place, Agra, Uttar Pradesh",
+        phone: "0562-XXXXXXX",
+        lat: 27.1767,
+        lng: 78.0081,
+        timing: "Mon-Sat, 10AM-4PM"
+    }
+];
+
+// Map initialize karo
+const map = L.map('map').setView([26.9124, 75.7873], 6); // Rajasthan center
+
+// OpenStreetMap tiles (free!)
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+// User ki location lo
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition((position) => {
+        const userLat = position.coords.latitude;
+        const userLng = position.coords.longitude;
+
+        // User marker
+        L.marker([userLat, userLng])
+            .addTo(map)
+            .bindPopup("📍 Aap yahan hain")
+            .openPopup();
+
+        // Map user pe center karo
+        map.setView([userLat, userLng], 10);
+
+        // Distance calculate karo aur sort karo
+        const centersWithDistance = cscCenters.map(center => {
+            const dist = getDistance(userLat, userLng, center.lat, center.lng);
+            return { ...center, distance: dist };
+        }).sort((a, b) => a.distance - b.distance);
+
+        // Markers add karo
+        centersWithDistance.forEach(center => {
+            L.marker([center.lat, center.lng])
+                .addTo(map)
+                .bindPopup(`
+                    <strong>${center.name}</strong><br>
+                    📍 ${center.address}<br>
+                    📞 ${center.phone}<br>
+                    ⏰ ${center.timing}<br>
+                    📏 ${center.distance.toFixed(1)} km door
+                `);
+        });
+
+        // List render karo
+        renderCSCList(centersWithDistance);
+
+    }, () => {
+        // Location permission nahi di — default centers dikhao
+        renderCSCList(cscCenters);
+        addAllMarkers(cscCenters);
+    });
+} else {
+    renderCSCList(cscCenters);
+    addAllMarkers(cscCenters);
+}
+
+function addAllMarkers(centers) {
+    centers.forEach(center => {
+        L.marker([center.lat, center.lng])
+            .addTo(map)
+            .bindPopup(`
+                <strong>${center.name}</strong><br>
+                📍 ${center.address}<br>
+                📞 ${center.phone}<br>
+                ⏰ ${center.timing}
+            `);
+    });
+}
+
+function renderCSCList(centers) {
+    const list = document.getElementById('cscList');
+    list.innerHTML = centers.map((center, i) => `
+        <div class="col-md-4">
+            <div class="csc-card">
+                <div class="csc-number">${i + 1}</div>
+                <h6 class="csc-name">${center.name}</h6>
+                <p class="csc-address">📍 ${center.address}</p>
+                <p class="csc-phone">📞 ${center.phone}</p>
+                <p class="csc-timing">⏰ ${center.timing}</p>
+                ${center.distance ? 
+                    `<span class="csc-distance">${center.distance.toFixed(1)} km door</span>` 
+                    : ''}
+            </div>
+        </div>
+    `).join('');
+}
+
+// Haversine formula — 2 coordinates ke beech distance km mein
+function getDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLng/2) * Math.sin(dLng/2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+</script>
+
+<%- include('layouts/footer') %>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YojanaSaathi — भाषा चुनें</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a6b3c;
+            --accent: #f5a623;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fdf9 0%, #e8f5e9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lang-card {
+            background: white;
+            border-radius: 24px;
+            padding: 48px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .logo-sub {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+
+        .lang-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .lang-subtitle {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+
+        .lang-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid #e0f0e8;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            margin-bottom: 16px;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--primary);
+            background: #f8fdf9;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(26,107,60,0.12);
+        }
+
+        .lang-btn-hindi {
+            border-color: var(--primary);
+        }
+
+        .lang-emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .lang-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+        }
+
+        .lang-desc {
+            font-size: 0.85rem;
+            color: #777;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .flag {
+            font-size: 1rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="lang-card">
+    <!-- Logo -->
+    <div class="logo">🏛️ YojanaSaathi</div>
+    <div class="logo-sub">योजना साथी</div>
+
+    <!-- Title — dono languages mein -->
+    <div class="lang-title">अपनी भाषा चुनें</div>
+    <div class="lang-subtitle">Choose Your Language</div>
+
+    <!-- Hindi Option -->
+    <a href="/set-language?lang=hi" class="lang-btn lang-btn-hindi">
+        <span class="lang-emoji">🇮🇳</span>
+        <span class="lang-name">हिंदी</span>
+        <span class="lang-desc">Hindi mein jaankari paayein</span>
+    </a>
+
+    <!-- English Option -->
+    <a href="/set-language?lang=en" class="lang-btn">
+        <span class="lang-emoji">🔤</span>
+        <span class="lang-name">English</span>
+        <span class="lang-desc">Continue in English</span>
+    </a>
+
+    <!-- Note -->
+    <p style="color: #aaa; font-size: 0.8rem; margin-top: 16px;">
+        आप बाद में भाषा बदल सकते हैं • You can change language later
+    </p>
+</div>
+
+</body>
+</html>
