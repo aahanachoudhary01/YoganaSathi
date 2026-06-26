@@ -2,26 +2,92 @@
 <footer class="footer mt-auto">
     <div class="container">
         <div class="row">
-            <div class="col-md-4 mb-3">
+
+            <!-- Brand -->
+            <div class="col-md-4 mb-4">
                 <h5>🏛️ YojanaSaathi</h5>
-                <p class="footer-tagline">अपनी भाषा में, अपनी योजना</p>
-                <p class="footer-sub">Helping rural India access government schemes</p>
+                <p class="footer-tagline">
+                    <%= currentLang === 'en' ? 
+                        'Your Language, Your Scheme' : 
+                        'अपनी भाषा में, अपनी योजना' %>
+                </p>
+                <p class="footer-sub">
+                    <%= currentLang === 'en' ? 
+                        'Helping rural India discover and access government welfare schemes.' : 
+                        'ग्रामीण भारत को सरकारी योजनाओं तक पहुँचाने में सहायता।' %>
+                </p>
             </div>
-            <div class="col-md-4 mb-3">
-                <h6>Quick Links</h6>
-                <ul class="list-unstyled">
-                    <li><a href="/">Home</a></li>
-                    <li><a href="/schemes">All Schemes</a></li>
-                    <li><a href="/eligibility">Check Eligibility</a></li>
+
+            <!-- Quick Links -->
+            <div class="col-md-4 mb-4">
+                <h6>
+                    <%= currentLang === 'en' ? 'Quick Links' : 'त्वरित लिंक' %>
+                </h6>
+                <ul class="list-unstyled footer-links">
+                    <li>
+                        <a href="/">
+                            <%= currentLang === 'en' ? 'Home' : 'होम' %>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/schemes">
+                            <%= currentLang === 'en' ? 'All Schemes' : 'सभी योजनाएं' %>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/eligibility">
+                            <%= currentLang === 'en' ? 'Check Eligibility' : 'पात्रता जांचें' %>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/csc-centers">
+                            <%= currentLang === 'en' ? 'CSC Centers' : 'सेवा केंद्र' %>
+                        </a>
+                    </li>
                 </ul>
             </div>
-            <div class="col-md-4 mb-3">
-                <h6>Data Source</h6>
-                <p class="footer-source">Data sourced from official government portals — pmkisan.gov.in, pmjay.gov.in, nsap.nic.in and others.</p>
+
+            <!-- Data Source -->
+            <div class="col-md-4 mb-4">
+                <h6>
+                    <%= currentLang === 'en' ? 'Data Source' : 'डेटा स्रोत' %>
+                </h6>
+                <p class="footer-source">
+                    <%= currentLang === 'en' ? 
+                        'All scheme data sourced from official Government of India portals:' : 
+                        'सभी योजना डेटा भारत सरकार के आधिकारिक पोर्टल से लिया गया है:' %>
+                </p>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="https://pmkisan.gov.in" target="_blank">pmkisan.gov.in</a></li>
+                    <li><a href="https://pmjay.gov.in" target="_blank">pmjay.gov.in</a></li>
+                    <li><a href="https://nsap.nic.in" target="_blank">nsap.nic.in</a></li>
+                    <li><a href="https://pmayg.nic.in" target="_blank">pmayg.nic.in</a></li>
+                    <li><a href="https://pmfby.gov.in" target="_blank">pmfby.gov.in</a></li>
+                </ul>
+            </div>
+
+        </div>
+
+        <hr style="border-color: rgba(255,255,255,0.15);">
+
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <p class="footer-bottom mb-0">
+                    © 2026 YojanaSaathi — 
+                    <%= currentLang === 'en' ? 
+                        'Made for Rural India 🇮🇳' : 
+                        'ग्रामीण भारत के लिए 🇮🇳' %>
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p class="footer-bottom mb-0">
+                    <%= currentLang === 'en' ? 
+                        'Data verified as of June 2026' : 
+                        'डेटा जून 2026 तक सत्यापित' %>
+                </p>
             </div>
         </div>
-        <hr>
-        <p class="text-center footer-bottom">© 2026 YojanaSaathi — Made for Rural India 🇮🇳</p>
+
     </div>
 </footer>
 

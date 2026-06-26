@@ -3,7 +3,7 @@ require("dotenv").config();
 const model = require("./utils/geminiClient");
 const jwt = require("jsonwebtoken");
 const cookieParser = require("cookie-parser");
-const {generateOTP , saveOTP , verifyOTP} = require("./utils/otpStore");
+const { generateOTP, saveOTP, verifyOTP } = require("./utils/otpStore");
 const express = require("express");
 const app = express();
 const path = require("path");
@@ -17,17 +17,17 @@ const i18nextMiddleware = require("i18next-http-middleware");
 
 const authMiddleware = require("./middleware/auth");
 
-app.set("view engine" , "ejs");
-app.set("views" , path.join(__dirname , "views"));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
-app.use(express.static(path.join(__dirname , "public")));
+app.use(express.static(path.join(__dirname, "public")));
 
 main().then(() => {
     console.log("connected to DB");
 })
-.catch((err) => {
-    console.log(err);
-});
+    .catch((err) => {
+        console.log(err);
+    });
 async function main() {
     await mongoose.connect("mongodb://127.0.0.1:27017/yognaSathi");
 };
@@ -60,7 +60,7 @@ app.use(i18nextMiddleware.handle(i18next));
 app.use((req, res, next) => {
     res.locals.t = req.t;
     res.locals.currentLang = req.language;
-    
+
     // JWT token check karo — logged in hai to currentUser set karo
     const token = req.cookies.token;
     if (token) {
@@ -104,18 +104,18 @@ app.get("/set-language", (req, res) => {
     res.redirect("/");
 });
 
-app.get("/api/schemes" , async (req , res) => {
+app.get("/api/schemes", async (req, res) => {
     try {
         const schemes = await Scheme.find({});
-        res.json ({
-            success : true , 
-            count : schemes.length ,
-            data : schemes
+        res.json({
+            success: true,
+            count: schemes.length,
+            data: schemes
         });
     } catch (err) {
         res.status(500).json({
-            success : false,
-            message : "Server error"
+            success: false,
+            message: "Server error"
         });
     }
 });
@@ -124,14 +124,14 @@ app.get("/api/schemes" , async (req , res) => {
 app.get("/api/schemes/:id", async (req, res) => {
     try {
         const scheme = await Scheme.findOne({ id: req.params.id });
-        
+
         if (!scheme) {
             return res.status(404).json({
                 success: false,
                 message: "Scheme not found"
             });
         }
-        
+
         res.json({
             success: true,
             data: scheme
@@ -214,18 +214,18 @@ app.get("/signup", (req, res) => {
 
 app.post("/send-otp", (req, res) => {
     const { phone } = req.body;
-    
+
     if (!phone || phone.length !== 10 || !/^[0-9]{10}$/.test(phone)) {
-        return res.render("signup", { 
-            error: "Valid 10 digit phone number dalein" 
+        return res.render("signup", {
+            error: "Valid 10 digit phone number dalein"
         });
     }
-    
+
     const otp = generateOTP();
     saveOTP(phone, otp);
-    
+
     console.log(`OTP for ${phone} is: ${otp}`);
-    
+
     res.redirect(`/verify?phone=${phone}`);
 });
 
@@ -239,9 +239,9 @@ app.post("/verify-otp", (req, res) => {
     const { phone, otp } = req.body;
 
     if (!otp || otp.length !== 4 || !/^[0-9]{4}$/.test(otp)) {
-        return res.render("verify-otp", { 
-            phone, 
-            error: "Valid 4 digit OTP dalein" 
+        return res.render("verify-otp", {
+            phone,
+            error: "Valid 4 digit OTP dalein"
         });
     }
 
@@ -261,32 +261,44 @@ app.post("/verify-otp", (req, res) => {
 
         res.redirect("/eligibility");
     } else {
-        res.render("verify-otp", { 
-            phone, 
-            error: "OTP galat hai ya expire ho gaya — dobara try karo" 
+        res.render("verify-otp", {
+            phone,
+            error: "OTP galat hai ya expire ho gaya — dobara try karo"
         });
     }
 });
 
-app.get("/eligibility", authMiddleware ,  (req, res) => {
+app.get("/eligibility", authMiddleware, (req, res) => {
     res.render("eligibility");
 });
 
-app.post("/eligibility",authMiddleware ,  async (req, res) => {
+app.post("/eligibility", authMiddleware, async (req, res) => {
     try {
         let { age, gender, state, category, occupation, 
               landOwnership, bplStatus } = req.body;
 
-        if (!age || !gender || !state || !category || !occupation) {
+        // Server side validation
+        if (!age || !gender || !state || !category || !occupation || 
+            !landOwnership || !bplStatus) {
             return res.render("eligibility", {
-                error: "Sabhi starred (*) fields bharna zaroori hai"
+                error: "सभी फ़ील्ड भरना आवश्यक है — Please fill all fields"
             });
         }
 
         age = parseInt(age);
         if (isNaN(age) || age < 18 || age > 100) {
             return res.render("eligibility", {
-                error: "Valid age dalein (18-100)"
+                error: "कृपया सही आयु दर्ज करें (18-100) — Please enter valid age"
+            });
+        }
+
+        // baaki code same rahega...
+        // Radio buttons bhi check karo — ye naya add karo
+        if (!landOwnership || !bplStatus) {
+            return res.render("eligibility", {
+                error: currentLang === 'en' ?
+                    "Please select Land Ownership and BPL status" :
+                    "कृपया भूमि स्वामित्व और BPL स्थिति चुनें"
             });
         }
 
@@ -318,18 +330,20 @@ app.post("/eligibility",authMiddleware ,  async (req, res) => {
                 return age >= 60 && bplStatus === true;
             }
             if (scheme.id === "ignwps-widow-pension") {
-                return gender === "female" && age >= 40 
-                       && age <= 79 && bplStatus === true;
+                return gender === "female" && age >= 40
+                    && age <= 79 && bplStatus === true;
             }
             return false;
         });
 
-        res.render("result", { 
-    matchedSchemes, 
-    userProfile: { age, gender, state, category, occupation, 
-                  landOwnership, bplStatus },
-    currentLang: req.language
-});
+        res.render("result", {
+            matchedSchemes,
+            userProfile: {
+                age, gender, state, category, occupation,
+                landOwnership, bplStatus
+            },
+            currentLang: req.language
+        });
 
     } catch (err) {
         console.log(err);
@@ -517,7 +531,7 @@ Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi 
 //     res.render("ai-eligibility");
 // });
 
-app.get("/csc-centers" , authMiddleware ,  (req , res) => {
+app.get("/csc-centers", authMiddleware, (req, res) => {
     res.render("csc-centers");
 });
 
@@ -527,6 +541,6 @@ app.get("/logout", (req, res) => {
     res.redirect("/");
 });
 
-app.listen(8080 , () => {
+app.listen(8080, () => {
     console.log("server is running at port 8080");
 });
