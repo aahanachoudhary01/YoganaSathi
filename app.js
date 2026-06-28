@@ -1,4 +1,5 @@
 require("dotenv").config();
+const firebaseAuth = require("./utils/firebaseAdmin");
 
 const model = require("./utils/geminiClient");
 const jwt = require("jsonwebtoken");
@@ -526,7 +527,57 @@ Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi 
     }
 });
 
+// Firebase token verify karke JWT banao
+app.post("/verify-firebase", async (req, res) => {
+    try {
+        const { idToken, phone } = req.body;
 
+        if (!idToken || !phone) {
+            return res.status(400).json({
+                success: false,
+                message: "Token aur phone number required hai"
+            });
+        }
+
+        // Firebase token verify karo
+        const decodedToken = await firebaseAuth.verifyIdToken(idToken);
+
+        if (!decodedToken.phone_number) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid token"
+            });
+        }
+
+        // User DB mein save karo agar nahi hai
+        let user = await User.findOne({ phone: decodedToken.phone_number });
+        if (!user) {
+            user = new User({ phone: decodedToken.phone_number });
+            await user.save();
+        }
+
+        // JWT token banao
+        const token = jwt.sign(
+            { phone: decodedToken.phone_number },
+            process.env.JWT_SECRET,
+            { expiresIn: "7d" }
+        );
+
+        res.cookie("token", token, {
+            httpOnly: true,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+
+        res.json({ success: true });
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            success: false,
+            message: "Verification failed"
+        });
+    }
+});
 // app.get("/ai-eligibility", authMiddleware ,  (req, res) => {
 //     res.render("ai-eligibility");
 // });
@@ -539,6 +590,11 @@ app.get("/csc-centers", authMiddleware, (req, res) => {
 app.get("/logout", (req, res) => {
     res.clearCookie("token");
     res.redirect("/");
+});
+
+// 404 handler 
+app.use((req, res) => {
+    res.status(404).render("404");
 });
 
 app.listen(8080, () => {

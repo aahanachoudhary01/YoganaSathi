@@ -57,6 +57,8 @@
     color: rgba(255,255,255,0.8);
     padding: 40px 0 20px;
     margin-top: 60px;
+    margin-bottom: 0 !important;
+    padding-bottom: 20px;
 }
 
 .footer a {
@@ -76,6 +78,10 @@
 .footer-bottom {
     color: rgba(255,255,255,0.5);
     font-size: 0.85rem;
+}
+
+html, body {
+    height: 100%;
 }
 
 /* Hero Section */
@@ -712,4 +718,191 @@ body {
     color: rgba(255,255,255,0.6);
     font-size: 0.85rem;
     line-height: 1.6;
+}
+
+/* 404 Page */
+.error-404-card {
+    background: white;
+    border-radius: 24px;
+    padding: 60px 40px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    margin-top: 40px;
+}
+
+.error-number {
+    font-size: 6rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1;
+    opacity: 0.2;
+}
+
+.error-emoji {
+    font-size: 3rem;
+    margin-top: -20px;
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+    
+    .container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    
+    .hero-section {
+        padding: 30px 0;
+    }
+
+    .row {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    section {
+        overflow-x: hidden;
+    }
+
+    /* Ye naya add karo */
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-stats {
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .stat-number {
+        font-size: 1.4rem;
+    }
+
+    .hero-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+        text-align: center;
+        padding: 14px 20px;
+        font-size: 1rem;
+        border-radius: 50px;
+        margin-right: 0 !important;
+    }
+
+    .eligibility-card {
+        padding: 20px;
+    }
+
+    .auth-card-body {
+        padding: 20px;
+    }
+
+    .result-card {
+        margin-bottom: 16px;
+    }
+
+    .hero-card {
+        display: none; /* Mobile pe hero card hide karo — space bachao */
+    }
+
+    .stat-item {
+        min-width: 80px;
+    }
+
+     .hero-section .container {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .hero-section {
+        padding: 30px 16px;
+    }
+}
+
+html {
+    height: 100%;
+}
+
+body {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.footer {
+    margin-top: auto;
+}
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.page-wrapper > .container,
+.page-wrapper > section,
+.page-wrapper > div:not(.footer) {
+    flex: 1;
+}
+
+/* Chatbot */
+.chat-messages {
+    background: #f8fdf9;
+    border-radius: 12px;
+    padding: 16px;
+    height: 280px;
+    overflow-y: auto;
+    border: 1px solid #e0f0e8;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-bubble {
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    max-width: 85%;
+    word-wrap: break-word;
+}
+
+.ai-bubble {
+    background: white;
+    border: 1px solid #e0f0e8;
+    color: var(--text-dark);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.user-bubble {
+    background: var(--primary);
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.loading {
+    opacity: 0.6;
+    font-style: italic;
+}
+
+.quick-q-btn {
+    background: #e8f5e9;
+    color: var(--primary);
+    border: 1px solid #c8e6c9;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    padding: 4px 12px;
+    font-weight: 500;
+}
+
+.quick-q-btn:hover {
+    background: var(--primary);
+    color: white;
 }

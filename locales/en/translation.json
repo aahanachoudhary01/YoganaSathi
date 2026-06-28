@@ -19,7 +19,12 @@
     "step2Title": "AI Will Match",
     "step2Desc": "Our system instantly tells you which schemes you qualify for",
     "step3Title": "Apply",
-    "step3Desc": "Document checklist and nearest center — all in one place"
+    "step3Desc": "Document checklist and nearest center — all in one place",
+    "statsSchemes": "Schemes",
+    "statsBeneficiaries": "Beneficiaries",
+    "statsMin": "min",
+    "statsTime": "To Find Out",
+    "badge": "Government of India Schemes — In Your Language"
   },
   "eligibility": {
     "title": "Check Your Eligibility",
