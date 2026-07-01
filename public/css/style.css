@@ -906,3 +906,68 @@ body {
     background: var(--primary);
     color: white;
 }
+
+/* Not Eligible Cards */
+.not-eligible-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    overflow: hidden;
+    height: 100%;
+    border-left: 4px solid #ff4757;
+}
+
+.not-eligible-header {
+    background: #fff5f5;
+    padding: 16px 20px;
+    border-bottom: 1px solid #ffe0e0;
+}
+
+.not-eligible-header h6 {
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+
+.not-eligible-body {
+    padding: 16px 20px;
+}
+
+.not-eligible-reason-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #e53935;
+    margin-bottom: 8px;
+}
+
+.not-eligible-list {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 12px;
+}
+
+.not-eligible-list li {
+    font-size: 0.85rem;
+    color: #555;
+    padding: 4px 0;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.eligible-if-title {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+}
+
+.eligible-if-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.eligible-if-list li {
+    font-size: 0.85rem;
+    color: var(--primary);
+    padding: 3px 0;
+}

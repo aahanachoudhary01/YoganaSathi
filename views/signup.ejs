@@ -31,8 +31,11 @@
                         </div>
                     <% } %>
 
-                    <!-- Step 1: Phone Number -->
-                    <div id="phoneStep">
+                    <% if(typeof error !== 'undefined') { %>
+                        <div class="alert alert-danger">⚠️ <%= error %></div>
+                    <% } %>
+
+                    <form action="/send-otp" method="POST">
                         <div class="mb-3">
                             <label class="form-label fw-600">
                                 <%= currentLang === 'en' ? 'Phone Number' : 'मोबाइल नंबर' %>
@@ -41,11 +44,13 @@
                                 <span class="input-group-text">+91</span>
                                 <input 
                                     type="tel" 
-                                    id="phoneInput"
+                                    name="phone"
                                     class="form-control form-control-lg"
                                     placeholder="<%= currentLang === 'en' ? '10 digit number' : '10 अंकों का नंबर' %>"
                                     maxlength="10"
+                                    minlength="10"
                                     pattern="[0-9]{10}"
+                                    required
                                 >
                             </div>
                             <small class="text-muted">
@@ -55,46 +60,18 @@
                             </small>
                         </div>
 
-                        <!-- reCAPTCHA container -->
-                        <div id="recaptcha-container"></div>
-
-                        <button id="sendOtpBtn" class="btn btn-primary-custom w-100 btn-lg mt-2">
+                        <button type="submit" class="btn btn-primary-custom w-100 btn-lg mt-2">
                             <%= currentLang === 'en' ? 'Send OTP 📱' : 'OTP भेजें 📱' %>
                         </button>
+                    </form>
 
-                        <div id="phoneError" class="alert alert-danger mt-2" style="display:none;"></div>
-                    </div>
-
-                    <!-- Step 2: OTP Verify -->
-                    <div id="otpStep" style="display:none;">
-                        <div class="mb-3">
-                            <label class="form-label fw-600">
-                                <%= currentLang === 'en' ? 'Enter OTP' : 'OTP दर्ज करें' %>
-                            </label>
-                            <input 
-                                type="text" 
-                                id="otpInput"
-                                class="form-control form-control-lg otp-input"
-                                placeholder="- - - -"
-                                maxlength="6"
-                            >
-                            <small class="text-muted">
-                                <%= currentLang === 'en' ? 
-                                    'Check your phone for OTP' : 
-                                    'अपने फोन पर OTP देखें' %>
-                            </small>
-                        </div>
-
-                        <button id="verifyOtpBtn" class="btn btn-primary-custom w-100 btn-lg">
-                            <%= currentLang === 'en' ? 'Verify OTP ✅' : 'OTP सत्यापित करें ✅' %>
-                        </button>
-
-                        <button id="resendBtn" class="btn btn-outline-secondary w-100 mt-2">
-                            <%= currentLang === 'en' ? 'Resend OTP' : 'OTP दोबारा भेजें' %>
-                        </button>
-
-                        <div id="otpError" class="alert alert-danger mt-2" style="display:none;"></div>
-                    </div>
+                    <p class="text-center mt-3 text-muted">
+                        <small>
+                            <%= currentLang === 'en' ? 
+                                'Development mode — OTP will appear in server console' : 
+                                'विकास मोड — OTP सर्वर कंसोल में दिखेगा' %>
+                        </small>
+                    </p>
 
                 </div>
             </div>
@@ -103,115 +80,3 @@
 </div>
 
 <%- include('layouts/footer') %>
-
-<!-- Firebase Client SDK -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } 
-    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
-// Firebase config — tumhara project config yahan aayega
-const firebaseConfig = {
-    apiKey: "<%= process.env.FIREBASE_API_KEY %>",
-    authDomain: "<%= process.env.FIREBASE_AUTH_DOMAIN %>",
-    projectId: "<%= process.env.FIREBASE_PROJECT_ID %>"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-
-let confirmationResult = null;
-
-// reCAPTCHA setup
-function setupRecaptcha() {
-    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        'size': 'invisible',
-        'callback': (response) => {}
-    });
-}
-
-setupRecaptcha();
-
-// Send OTP
-document.getElementById("sendOtpBtn").addEventListener("click", async () => {
-    const phone = document.getElementById("phoneInput").value.trim();
-    const phoneError = document.getElementById("phoneError");
-
-    // Client validation
-    if (!phone || phone.length !== 10 || !/^[0-9]{10}$/.test(phone)) {
-        phoneError.textContent = "<%= currentLang === 'en' ? 'Please enter valid 10 digit phone number' : 'कृपया 10 अंकों का वैध मोबाइल नंबर दर्ज करें' %>";
-        phoneError.style.display = "block";
-        return;
-    }
-
-    phoneError.style.display = "none";
-    document.getElementById("sendOtpBtn").disabled = true;
-    document.getElementById("sendOtpBtn").textContent = "<%= currentLang === 'en' ? 'Sending...' : 'भेज रहे हैं...' %>";
-
-    try {
-        const phoneNumber = "+91" + phone;
-        confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, window.recaptchaVerifier);
-        
-        // Show OTP step
-        document.getElementById("phoneStep").style.display = "none";
-        document.getElementById("otpStep").style.display = "block";
-
-    } catch (err) {
-        console.error(err);
-        phoneError.textContent = "<%= currentLang === 'en' ? 'Failed to send OTP. Please try again.' : 'OTP भेजने में विफल। कृपया पुनः प्रयास करें।' %>";
-        phoneError.style.display = "block";
-        document.getElementById("sendOtpBtn").disabled = false;
-        document.getElementById("sendOtpBtn").textContent = "<%= currentLang === 'en' ? 'Send OTP 📱' : 'OTP भेजें 📱' %>";
-    }
-});
-
-// Verify OTP
-document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-    const otp = document.getElementById("otpInput").value.trim();
-    const otpError = document.getElementById("otpError");
-
-    if (!otp || otp.length < 4) {
-        otpError.textContent = "<%= currentLang === 'en' ? 'Please enter valid OTP' : 'कृपया वैध OTP दर्ज करें' %>";
-        otpError.style.display = "block";
-        return;
-    }
-
-    otpError.style.display = "none";
-    document.getElementById("verifyOtpBtn").disabled = true;
-
-    try {
-        const result = await confirmationResult.confirm(otp);
-        const idToken = await result.user.getIdToken();
-
-        // Server pe token bhejo
-        const response = await fetch("/verify-firebase", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ idToken, phone: result.user.phoneNumber })
-        });
-
-        const data = await response.json();
-
-        if (data.success) {
-            window.location.href = "/eligibility";
-        } else {
-            throw new Error(data.message);
-        }
-
-    } catch (err) {
-        console.error(err);
-        otpError.textContent = "<%= currentLang === 'en' ? 'Invalid OTP. Please try again.' : 'OTP गलत है। कृपया पुनः प्रयास करें।' %>";
-        otpError.style.display = "block";
-        document.getElementById("verifyOtpBtn").disabled = false;
-    }
-});
-
-// Resend OTP
-document.getElementById("resendBtn").addEventListener("click", () => {
-    document.getElementById("otpStep").style.display = "none";
-    document.getElementById("phoneStep").style.display = "block";
-    document.getElementById("sendOtpBtn").disabled = false;
-    document.getElementById("sendOtpBtn").textContent = "<%= currentLang === 'en' ? 'Send OTP 📱' : 'OTP भेजें 📱' %>";
-    setupRecaptcha();
-});
-</script>

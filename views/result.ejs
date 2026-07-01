@@ -94,7 +94,8 @@
                                 <a href="/schemes/<%= scheme.id %>" class="btn btn-primary-custom flex-grow-1">
                                     Full Detail →
                                 </a>
-                                <a href="<%= scheme.official_link %>" target="_blank"  rel="noopener noreferrer" class="btn btn-outline-custom">
+                                <a href="<%= scheme.official_link %>" target="_blank" rel="noopener noreferrer"
+                                    class="btn btn-outline-custom">
                                     Official Site 🔗
                                 </a>
                             </div>
@@ -116,6 +117,58 @@
                 </div>
             </div>
             <% } %>
+
+                <!-- Why Not Eligible Section -->
+                <% if(notEligibleSchemes && notEligibleSchemes.length> 0) { %>
+                    <div class="mt-5">
+                        <h5 class="text-center mb-4">
+                            ❌ <%= currentLang==='en' ? 'Schemes You Are Currently Not Eligible For'
+                                : 'जिन योजनाओं के लिए अभी पात्र नहीं हैं' %>
+                        </h5>
+                        <div class="row g-3">
+                            <% notEligibleSchemes.forEach(result=> { %>
+                                <div class="col-md-6">
+                                    <div class="not-eligible-card">
+                                        <div class="not-eligible-header">
+                                            <span class="result-category">
+                                                <%= result.scheme.category %>
+                                            </span>
+                                            <h6 class="mt-2">
+                                                <%= currentLang==='en' ? result.scheme.name : result.scheme.name_hindi
+                                                    %>
+                                            </h6>
+                                        </div>
+                                        <div class="not-eligible-body">
+                                            <p class="not-eligible-reason-title">
+                                                ❌ <%= currentLang==='en' ? 'Not eligible because:'
+                                                    : 'पात्र नहीं क्योंकि:' %>
+                                            </p>
+                                            <ul class="not-eligible-list">
+                                                <% result.reasons.forEach(reason=> { %>
+                                                    <li>⚠️ <%= reason %>
+                                                    </li>
+                                                    <% }) %>
+                                            </ul>
+
+                                            <% if(result.conditions && result.conditions.length> 0) { %>
+                                                <p class="eligible-if-title">
+                                                    ✅ <%= currentLang==='en' ? 'You could be eligible if:'
+                                                        : 'पात्र हो सकते हैं यदि:' %>
+                                                </p>
+                                                <ul class="eligible-if-list">
+                                                    <% result.conditions.forEach(condition=> { %>
+                                                        <li>→ <%= condition %>
+                                                        </li>
+                                                        <% }) %>
+                                                </ul>
+                                                <% } %>
+                                        </div>
+                                    </div>
+                                </div>
+                                <% }) %>
+                        </div>
+                    </div>
+                    <% } %>
 
     </div>
 

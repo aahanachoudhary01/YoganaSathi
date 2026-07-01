@@ -1,5 +1,5 @@
 require("dotenv").config();
-const firebaseAuth = require("./utils/firebaseAdmin");
+// const firebaseAuth = require("./utils/firebaseAdmin");
 
 const model = require("./utils/geminiClient");
 const jwt = require("jsonwebtoken");
@@ -215,20 +215,22 @@ app.get("/signup", (req, res) => {
 
 app.post("/send-otp", (req, res) => {
     const { phone } = req.body;
-
+    
     if (!phone || phone.length !== 10 || !/^[0-9]{10}$/.test(phone)) {
-        return res.render("signup", {
-            error: "Valid 10 digit phone number dalein"
+        return res.render("signup", { 
+            query: req.query,
+            error: "Valid 10 digit phone number dalein" 
         });
     }
-
+    
     const otp = generateOTP();
     saveOTP(phone, otp);
-
+    
     console.log(`OTP for ${phone} is: ${otp}`);
-
+    
     res.redirect(`/verify?phone=${phone}`);
 });
+
 
 
 app.get("/verify", (req, res) => {
@@ -240,9 +242,9 @@ app.post("/verify-otp", (req, res) => {
     const { phone, otp } = req.body;
 
     if (!otp || otp.length !== 4 || !/^[0-9]{4}$/.test(otp)) {
-        return res.render("verify-otp", {
-            phone,
-            error: "Valid 4 digit OTP dalein"
+        return res.render("verify-otp", { 
+            phone, 
+            error: "Valid 4 digit OTP dalein" 
         });
     }
 
@@ -262,9 +264,9 @@ app.post("/verify-otp", (req, res) => {
 
         res.redirect("/eligibility");
     } else {
-        res.render("verify-otp", {
-            phone,
-            error: "OTP galat hai ya expire ho gaya — dobara try karo"
+        res.render("verify-otp", { 
+            phone, 
+            error: "OTP galat hai ya expire ho gaya — dobara try karo" 
         });
     }
 });
@@ -277,6 +279,8 @@ app.post("/eligibility", authMiddleware, async (req, res) => {
     try {
         let { age, gender, state, category, occupation, 
               landOwnership, bplStatus } = req.body;
+
+            const currentLang = req.language;
 
         // Server side validation
         if (!age || !gender || !state || !category || !occupation || 
@@ -306,45 +310,166 @@ app.post("/eligibility", authMiddleware, async (req, res) => {
         landOwnership = landOwnership === "true";
         bplStatus = bplStatus === "true";
 
-        const allSchemes = await Scheme.find({});
+   const allSchemes = await Scheme.find({});
 
-        const matchedSchemes = allSchemes.filter(scheme => {
-            if (scheme.id === "pm-kisan") {
-                return occupation === "farmer" && landOwnership === true;
-            }
-            if (scheme.id === "ayushman-bharat-pmjay") {
-                return bplStatus === true;
-            }
-            if (scheme.id === "pm-awas-yojana-gramin") {
-                return bplStatus === true;
-            }
-            if (scheme.id === "pm-ujjwala-yojana") {
-                return gender === "female" && bplStatus === true;
-            }
-            if (scheme.id === "pm-fasal-bima-yojana") {
-                return occupation === "farmer" && age >= 18 && age <= 70;
-            }
-            if (scheme.id === "kisan-credit-card") {
-                return occupation === "farmer";
-            }
-            if (scheme.id === "ignoaps-old-age-pension") {
-                return age >= 60 && bplStatus === true;
-            }
-            if (scheme.id === "ignwps-widow-pension") {
-                return gender === "female" && age >= 40
-                    && age <= 79 && bplStatus === true;
-            }
-            return false;
-        });
+const schemeResults = allSchemes.map(scheme => {
+    let eligible = false;
+    let reasons = []; // why not eligible
+    let conditions = []; // what would make eligible
 
-        res.render("result", {
-            matchedSchemes,
-            userProfile: {
-                age, gender, state, category, occupation,
-                landOwnership, bplStatus
-            },
-            currentLang: req.language
-        });
+    if (scheme.id === "pm-kisan") {
+        if (occupation !== "farmer") {
+            reasons.push(currentLang === 'en' ? 
+                "Occupation must be Farmer" : 
+                "पेशा किसान होना चाहिए");
+            conditions.push(currentLang === 'en' ? 
+                "If you are a farmer" : 
+                "यदि आप किसान हैं");
+        }
+        if (landOwnership !== true) {
+            reasons.push(currentLang === 'en' ? 
+                "Must own agricultural land" : 
+                "कृषि भूमि का स्वामित्व होना चाहिए");
+            conditions.push(currentLang === 'en' ? 
+                "If you own land" : 
+                "यदि आपके पास जमीन है");
+        }
+        eligible = occupation === "farmer" && landOwnership === true;
+    }
+
+    else if (scheme.id === "ayushman-bharat-pmjay") {
+        if (bplStatus !== true) {
+            reasons.push(currentLang === 'en' ? 
+                "BPL card required" : 
+                "BPL कार्ड होना आवश्यक है");
+            conditions.push(currentLang === 'en' ? 
+                "If you have BPL card" : 
+                "यदि आपके पास BPL कार्ड है");
+        }
+        eligible = bplStatus === true;
+    }
+
+    else if (scheme.id === "pm-awas-yojana-gramin") {
+        if (bplStatus !== true) {
+            reasons.push(currentLang === 'en' ? 
+                "BPL card required" : 
+                "BPL कार्ड होना आवश्यक है");
+            conditions.push(currentLang === 'en' ? 
+                "If you have BPL card" : 
+                "यदि आपके पास BPL कार्ड है");
+        }
+        eligible = bplStatus === true;
+    }
+
+    else if (scheme.id === "pm-ujjwala-yojana") {
+        if (gender !== "female") {
+            reasons.push(currentLang === 'en' ? 
+                "Only for women" : 
+                "केवल महिलाओं के लिए है");
+            conditions.push(currentLang === 'en' ? 
+                "If applicant is female" : 
+                "यदि आवेदक महिला हैं");
+        }
+        if (bplStatus !== true) {
+            reasons.push(currentLang === 'en' ? 
+                "BPL card required" : 
+                "BPL कार्ड होना आवश्यक है");
+            conditions.push(currentLang === 'en' ? 
+                "If you have BPL card" : 
+                "यदि आपके पास BPL कार्ड है");
+        }
+        eligible = gender === "female" && bplStatus === true;
+    }
+
+    else if (scheme.id === "pm-fasal-bima-yojana") {
+        if (occupation !== "farmer") {
+            reasons.push(currentLang === 'en' ? 
+                "Occupation must be Farmer" : 
+                "पेशा किसान होना चाहिए");
+            conditions.push(currentLang === 'en' ? 
+                "If you are a farmer" : 
+                "यदि आप किसान हैं");
+        }
+        if (age < 18 || age > 70) {
+            reasons.push(currentLang === 'en' ? 
+                "Age must be between 18-70 years" : 
+                "आयु 18-70 वर्ष के बीच होनी चाहिए");
+        }
+        eligible = occupation === "farmer" && age >= 18 && age <= 70;
+    }
+
+    else if (scheme.id === "kisan-credit-card") {
+        if (occupation !== "farmer") {
+            reasons.push(currentLang === 'en' ? 
+                "Occupation must be Farmer" : 
+                "पेशा किसान होना चाहिए");
+            conditions.push(currentLang === 'en' ? 
+                "If you are a farmer" : 
+                "यदि आप किसान हैं");
+        }
+        eligible = occupation === "farmer";
+    }
+
+    else if (scheme.id === "ignoaps-old-age-pension") {
+        if (age < 60) {
+            reasons.push(currentLang === 'en' ? 
+                `Age must be 60+ years (your age: ${age})` : 
+                `आयु 60+ वर्ष होनी चाहिए (आपकी आयु: ${age})`);
+            conditions.push(currentLang === 'en' ? 
+                "When you turn 60" : 
+                "जब आप 60 वर्ष के हो जाएं");
+        }
+        if (bplStatus !== true) {
+            reasons.push(currentLang === 'en' ? 
+                "BPL card required" : 
+                "BPL कार्ड होना आवश्यक है");
+            conditions.push(currentLang === 'en' ? 
+                "If you have BPL card" : 
+                "यदि आपके पास BPL कार्ड है");
+        }
+        eligible = age >= 60 && bplStatus === true;
+    }
+
+    else if (scheme.id === "ignwps-widow-pension") {
+        if (gender !== "female") {
+            reasons.push(currentLang === 'en' ? 
+                "Only for widows (female)" : 
+                "केवल विधवा महिलाओं के लिए");
+            conditions.push(currentLang === 'en' ? 
+                "If applicant is female widow" : 
+                "यदि आवेदक विधवा महिला हैं");
+        }
+        if (age < 40 || age > 79) {
+            reasons.push(currentLang === 'en' ? 
+                `Age must be 40-79 years (your age: ${age})` : 
+                `आयु 40-79 वर्ष होनी चाहिए (आपकी आयु: ${age})`);
+        }
+        if (bplStatus !== true) {
+            reasons.push(currentLang === 'en' ? 
+                "BPL card required" : 
+                "BPL कार्ड होना आवश्यक है");
+        }
+        eligible = gender === "female" && age >= 40 && age <= 79 && bplStatus === true;
+    }
+
+    return { scheme, eligible, reasons, conditions };
+});
+
+const matchedSchemes = schemeResults
+    .filter(r => r.eligible)
+    .map(r => r.scheme);
+
+const notEligibleSchemes = schemeResults
+    .filter(r => !r.eligible)
+    .slice(0, 4); // sirf 4 dikhao, sab nahi
+
+res.render("result", { 
+    matchedSchemes, 
+    notEligibleSchemes,
+    userProfile: { age, gender, state, category, occupation, 
+                  landOwnership, bplStatus },
+    currentLang: req.language
+});
 
     } catch (err) {
         console.log(err);
@@ -528,56 +653,56 @@ Hindi mein simple, clear jawab do (2-3 lines mein). Agar tumhe exact jawab nahi 
 });
 
 // Firebase token verify karke JWT banao
-app.post("/verify-firebase", async (req, res) => {
-    try {
-        const { idToken, phone } = req.body;
+// app.post("/verify-firebase", async (req, res) => {
+//     try {
+//         const { idToken, phone } = req.body;
 
-        if (!idToken || !phone) {
-            return res.status(400).json({
-                success: false,
-                message: "Token aur phone number required hai"
-            });
-        }
+//         if (!idToken || !phone) {
+//             return res.status(400).json({
+//                 success: false,
+//                 message: "Token aur phone number required hai"
+//             });
+//         }
 
-        // Firebase token verify karo
-        const decodedToken = await firebaseAuth.verifyIdToken(idToken);
+//         // Firebase token verify karo
+//         // const decodedToken = await firebaseAuth.verifyIdToken(idToken);
 
-        if (!decodedToken.phone_number) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid token"
-            });
-        }
+//         // if (!decodedToken.phone_number) {
+//         //     return res.status(401).json({
+//         //         success: false,
+//         //         message: "Invalid token"
+//         //     });
+//         // }
 
-        // User DB mein save karo agar nahi hai
-        let user = await User.findOne({ phone: decodedToken.phone_number });
-        if (!user) {
-            user = new User({ phone: decodedToken.phone_number });
-            await user.save();
-        }
+//         // // User DB mein save karo agar nahi hai
+//         // let user = await User.findOne({ phone: decodedToken.phone_number });
+//         // if (!user) {
+//         //     user = new User({ phone: decodedToken.phone_number });
+//         //     await user.save();
+//         // }
 
-        // JWT token banao
-        const token = jwt.sign(
-            { phone: decodedToken.phone_number },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
+//         // JWT token banao
+//         const token = jwt.sign(
+//             { phone: decodedToken.phone_number },
+//             process.env.JWT_SECRET,
+//             { expiresIn: "7d" }
+//         );
 
-        res.cookie("token", token, {
-            httpOnly: true,
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
+//         res.cookie("token", token, {
+//             httpOnly: true,
+//             maxAge: 7 * 24 * 60 * 60 * 1000
+//         });
 
-        res.json({ success: true });
+//         res.json({ success: true });
 
-    } catch (err) {
-        console.log(err);
-        res.status(500).json({
-            success: false,
-            message: "Verification failed"
-        });
-    }
-});
+//     } catch (err) {
+//         console.log(err);
+//         res.status(500).json({
+//             success: false,
+//             message: "Verification failed"
+//         });
+//     }
+// });
 // app.get("/ai-eligibility", authMiddleware ,  (req, res) => {
 //     res.render("ai-eligibility");
 // });
