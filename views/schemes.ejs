@@ -1,31 +1,136 @@
 <%- include('layouts/header') %>
 
-    <div class="container py-5">
-        <div class="text-center mb-5">
-            <h2 class="fw-800">📋 Saari Sarkari Schemes</h2>
-            <p class="text-muted">Sabhi schemes ki list — apni zarurat ki scheme dhundo</p>
-        </div>
+<div class="container py-5">
 
-        <div class="row g-4">
-                <% schemes.forEach(scheme=> { %>
-                    <div class="col-md-4">
-                        <div class="scheme-card">
-                            <div class="scheme-card-category">
-                                <%= scheme.category %>
-                            </div>
-                            <h5 class="scheme-card-title">
-                                <%= currentLang==='en' ? scheme.name : scheme.name_hindi %>
-                            </h5>
-                            <p class="scheme-card-desc">
-                                <%= currentLang==='en' ? scheme.benefit : scheme.description_hindi %>
-                            </p>
-                            <a href="/schemes/<%= scheme.id %>" class="btn btn-scheme-detail">
-                                <%= t('home.viewDetails') %> →
-                            </a>
-                        </div>
-                    </div>
-                    <% }) %>
+    <!-- Page Header -->
+    <div class="text-center mb-4">
+        <h2 class="fw-800">
+            📋 <%= currentLang === 'en' ? 'All Government Schemes' : 'सभी सरकारी योजनाएं' %>
+        </h2>
+        <p class="text-muted">
+            <%= currentLang === 'en' ? 
+                'Browse all schemes — find the one you need' : 
+                'सभी योजनाओं की सूची — अपनी जरूरत की योजना खोजें' %>
+        </p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-6">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    id="schemeSearch" 
+                    class="form-control form-control-lg"
+                    placeholder="<%= currentLang === 'en' ? '🔍 Search schemes...' : '🔍 योजना खोजें...' %>"
+                >
+            </div>
         </div>
     </div>
 
-    <%- include('layouts/footer') %>
+    <!-- Filter Buttons -->
+    <div class="text-center mb-4">
+        <button class="btn filter-btn active" onclick="filterSchemes('all', event)">
+            <%= currentLang === 'en' ? 'All' : 'सभी' %>
+        </button>
+        <button class="btn filter-btn" onclick="filterSchemes('Agriculture', event)">
+            🌾 <%= currentLang === 'en' ? 'Agriculture' : 'कृषि' %>
+        </button>
+        <button class="btn filter-btn" onclick="filterSchemes('Health', event)">
+            🏥 <%= currentLang === 'en' ? 'Health' : 'स्वास्थ्य' %>
+        </button>
+        <button class="btn filter-btn" onclick="filterSchemes('Housing', event)">
+            🏠 <%= currentLang === 'en' ? 'Housing' : 'आवास' %>
+        </button>
+        <button class="btn filter-btn" onclick="filterSchemes('Social Welfare', event)">
+            👴 <%= currentLang === 'en' ? 'Social Welfare' : 'सामाजिक कल्याण' %>
+        </button>
+    </div>
+
+    <!-- No results message -->
+    <div id="noResults" class="text-center py-4" style="display:none;">
+        <p class="text-muted">
+            😔 <%= currentLang === 'en' ? 
+                'No schemes found. Try a different search.' : 
+                'कोई योजना नहीं मिली। अलग शब्द खोजें।' %>
+        </p>
+    </div>
+
+    <!-- Schemes Grid -->
+    <div class="row g-4" id="schemesGrid">
+        <% schemes.forEach(scheme => { %>
+        <div class="col-md-4 scheme-item"
+             data-name="<%= scheme.name.toLowerCase() %> <%= scheme.name_hindi.toLowerCase() %>"
+             data-category="<%= scheme.category %>">
+            <div class="scheme-card">
+                <div class="scheme-card-category">
+                    <%= scheme.category %>
+                </div>
+                <h5 class="scheme-card-title">
+                    <%= currentLang === 'en' ? scheme.name : scheme.name_hindi %>
+                </h5>
+                <p class="scheme-card-desc">
+                    <%= currentLang === 'en' ? scheme.benefit : scheme.description_hindi %>
+                </p>
+                <a href="/schemes/<%= scheme.id %>" class="btn btn-scheme-detail">
+                    <%= t('home.viewDetails') %> →
+                </a>
+            </div>
+        </div>
+        <% }) %>
+    </div>
+
+</div>
+
+<%- include('layouts/footer') %>
+
+<script>
+// ===== SEARCH =====
+document.getElementById("schemeSearch").addEventListener("input", function() {
+    const query = this.value.toLowerCase().trim();
+    applyFilters(query, activeFilter);
+});
+
+// ===== FILTER =====
+let activeFilter = "all";
+
+function filterSchemes(category, event) {
+    activeFilter = category;
+
+    // Active button update
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+    if (event && event.target) {
+        event.target.classList.add("active");
+    }
+
+    const query = document.getElementById("schemeSearch").value.toLowerCase().trim();
+    applyFilters(query, category);
+}
+
+// ===== COMBINED SEARCH + FILTER =====
+function applyFilters(query, category) {
+    const items = document.querySelectorAll(".scheme-item");
+    let visibleCount = 0;
+
+    items.forEach(item => {
+        const name = item.getAttribute("data-name");
+        const itemCategory = item.getAttribute("data-category");
+
+        const matchesSearch = query === "" || name.includes(query);
+        const matchesFilter = category === "all" || itemCategory.includes(category);
+
+        if (matchesSearch && matchesFilter) {
+            item.style.display = "block";
+            visibleCount++;
+        } else {
+            item.style.display = "none";
+        }
+    });
+
+    // No results message
+    document.getElementById("noResults").style.display = 
+        visibleCount === 0 ? "block" : "none";
+}
+</script>
